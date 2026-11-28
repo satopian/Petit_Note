@@ -2,7 +2,7 @@
 //Petit Note (c)さとぴあ @satopian 2021-2026 MIT License
 //https://paintbbs.sakura.ne.jp/
 
-$functions_ver=20261117;
+$functions_ver=20261128;
 
 //IPアドレス関連処理のインスタンスを作成
 $checkip = new CheckIp();
@@ -570,7 +570,7 @@ function create_res(array $line,array $options=[]): array {
 		'name' => $name,
 		'verified' => $verified,
 		'com' => $com,
-		'url' => $url ? filter_var($url,FILTER_VALIDATE_URL) : '',
+		'url' => validated_url($url),
 		'img' => $imgfile,
 		'thumbnail' => $thumbnail_img,//webp or jpegのサムネイルのファイル名
 		'painttime' => ((!$all_hide_painttime || $is_admin) && $painttime) ? $painttime['ja'] : '',
@@ -603,7 +603,7 @@ function create_res(array $line,array $options=[]): array {
 		'webpimg' => $webpimg ? 'webp/'.$time.'t.webp' :false,
 		'hide_thumbnail' => $hide_thumbnail, //サムネイルにぼかしをかける時
 		'link_thumbnail' => $link_thumbnail, //サムネイルにリンクがある時
-		'not_deleted' => !(!$name && !$com && !$url&& !$imgfile && !$userid), //表示する記事がある親
+		'not_deleted' => !is_oya_row_blank([$name,$com,$url,$imgfile,$userid]), //表示する記事がある親
 	];
 
 	foreach($res as $key=>$val){
@@ -611,6 +611,21 @@ function create_res(array $line,array $options=[]): array {
 	}
 
 	return $res;
+}
+
+/**
+ * スレッドの親が削除すみかどうか判定する。
+ * 配列の項目がすべて空ならtrueを返す。
+ * @param array $values 判定する項目(name, com, url, imgfile, userid など)
+ * @return bool
+ */
+function is_oya_row_blank(array $values): bool {
+	foreach ($values as $value) {
+		if (($value ?? '') !== '') {
+			return false;
+		}
+	}
+	return true;
 }
 /**
  * ペイントツールの略称を正式名称に変換する
@@ -675,9 +690,9 @@ function create_chk_lins(array $chk_log_arr,?string $resno): array {
 
 		while($line=fgets($cp)){
 			if(!trim($line)){
-					continue;
+				continue;
 			}
-				$chk_lines[]=$line;
+			$chk_lines[]=$line;
 			}
 			closeFile($cp);
 		}
@@ -859,7 +874,7 @@ function md_link(?string $str, ?string $verified = ""): string {
 	$str = preg_replace_callback($pattern, function($matches) use ($rel) {
 			// エスケープされたバックスラッシュを特定の文字だけ解除
 			$text = str_replace(['\\[', '\\]', '\\(', '\\)'], ['[', ']', '(', ')'], $matches[1]);
-			$url = filter_var($matches[2], FILTER_VALIDATE_URL) ? $matches[2] : '';
+			$url = validated_url($matches[2]);
 			// 変換されたHTMLリンクを返す
 			if(!$url){
 				 // URLが無効ならテキストだけ返す
@@ -888,6 +903,26 @@ function auto_link(?string $str,?string $verified = ""): string {
 		$str= preg_replace("{(https?://[\w!\?/\+\-_~=;:\.,\*&@#\$%\(\)'\[\]]+)}",'<a href="$1" target="_blank" '.$rel.'>$1</a>',$str);
 	}
 		return (string)$str;
+}
+
+/**
+ * http/httpsのURLとして正しければ元の値を返し、そうでなければ空白を返す
+ *
+ * @param string|null $url
+ * @return string
+ */
+function validated_url(?string $url): string {
+	if(!$url){
+		return '';
+	}
+	if (!filter_var($url, FILTER_VALIDATE_URL)) {
+		return '';
+	}
+	$scheme = strtolower(parse_url($url, PHP_URL_SCHEME) ?? '');
+	if (!in_array($scheme, ['http', 'https'], true)) {
+		return '';
+	}
+	return $url;
 }
 
 /**
@@ -1378,7 +1413,7 @@ function Reject_if_NGword_exists_in_the_post(): void {
 
 	$name = t(filter_input_data('POST','name'));
 	$sub = t(filter_input_data('POST','sub'));
-	$url = t(filter_input_data('POST','url',FILTER_VALIDATE_URL));
+	$url = t(filter_input_data('POST','url'));
 	$com = t(filter_input_data('POST','com'));
 	$pwd = t(filter_input_data('POST','pwd'));
 
@@ -1883,28 +1918,33 @@ function microtime2time($microtime): int {
 function create_formatted_text_from_post(?string $name,?string $sub,?string $url,?string $com): array {
 	global $en,$name_input_required,$subject_input_required,$comment_input_required;
 
-	if(!$name||preg_match("/\A\s*\z/u",$name)) $name="";
-	if(!$sub||preg_match("/\A\s*\z/u",$sub))   $sub="";
-	if(!$url||!(string)filter_var($url,FILTER_VALIDATE_URL)||!preg_match('{\Ahttps?://}', $url)||preg_match("/\A\s*\z/u",$url)) $url="";
-	if(!$com||preg_match("/\A\s*\z/u",$com)) $com="";
+	$name = (string)$name;
+	$sub = (string)$sub;
+	$com = (string)$com;
+	$url = (string)$url;
+
+	if(trim($name) === ''||preg_match("/\A\s*\z/u",$name)) $name='';
+	if(trim($sub) === ''||preg_match("/\A\s*\z/u",$sub))   $sub='';
+	if(trim($com) === ''||preg_match("/\A\s*\z/u",$com)) $com='';
+	$url = validated_url($url);
 	$com=str_replace(["\r\n","\r"],"\n",$com);
 	$com = preg_replace("/(\s*\n){4,}/u","\n",$com); //不要改行カット
 	$com=str_replace("\n",'"\n"',$com);
-	if(!$name){
+	if($name === ''){
 		if($name_input_required){
 			error($en?'Please enter your name.':'名前がありません。');
 		}else{
 			$name='anonymous';
 		}
 	}
-	if(!$sub){
+	if($sub === ''){
 		if($subject_input_required){
 			error($en?'Please enter subject.':'題名がありません。');
 		}else{
 			$sub= $en ? 'No subject':'無題';
 		}
 	}
-	if(!$com && $comment_input_required){
+	if($com === '' && $comment_input_required){
 		error($en?'Please enter your comment.':'何か書いてください。');
 	}
 	$formatted_post=[

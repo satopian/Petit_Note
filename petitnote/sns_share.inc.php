@@ -55,7 +55,7 @@ class sns_share
 		$hide_thumbnail = filter_input_data('POST', "hide_thumbnail", FILTER_VALIDATE_BOOLEAN);
 		$nsfw_falg = ($hide_thumbnail || $set_nsfw || $age_check_required_to_view || $set_all_images_to_nsfw);
 
-		$sns_server_radio = (string)filter_input_data('POST', "sns_server_radio", FILTER_VALIDATE_URL);
+		$sns_server_radio = validated_url(filter_input_data('POST', "sns_server_radio"));
 		$sns_server_radio_for_cookie = (string)filter_input_data('POST', "sns_server_radio"); //directを判定するためurlでバリデーションしていない
 		$sns_server_radio_for_cookie = ($sns_server_radio_for_cookie === 'direct') ? 'direct' : $sns_server_radio;
 		$sns_server_direct_input = (string)filter_input_data('POST', "sns_server_direct_input", FILTER_VALIDATE_URL);
@@ -90,7 +90,7 @@ class sns_share
 			}
 		}
 		$share_url .= $encoded_t . '%20' . $encoded_u;
-		$share_url = filter_var($share_url, FILTER_VALIDATE_URL) ? $share_url : '';
+		$share_url = validated_url($share_url);
 		$share_url = (parse_url($share_url, PHP_URL_SCHEME) === "https") ? $share_url : '';
 
 		if (!$share_url) {

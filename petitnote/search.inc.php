@@ -2,7 +2,7 @@
 //Petit Note (c)さとぴあ @satopian 2021-2026 MIT License
 //https://paintbbs.sakura.ne.jp/
 
-$search_inc_ver = 20261116;
+$search_inc_ver = 20261128;
 class processsearch
 {
 
@@ -240,7 +240,7 @@ class processsearch
 				//ホスト名とパスワードハッシュは含めない
 				[$no, $sub, $name, $verified, $com, $url, $imgfile, $w, $h, $thumbnail, $painttime, $log_img_hash, $tool, $pchext, $time, $first_posted_time,, $userid,, $oya] = $lines;
 
-				if (!$name && !$com && !$url && !$imgfile && !$userid) { //この記事はありませんの時は表示しない
+				if (is_oya_row_blank([$name,$com,$url,$imgfile,$userid])) { //この記事はありませんの時は表示しない
 					continue;
 				}
 				$continue_to_search = true;

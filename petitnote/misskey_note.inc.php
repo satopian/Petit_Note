@@ -3,7 +3,7 @@
 //https://paintbbs.sakura.ne.jp/
 //APIを使ってお絵かき掲示板からMisskeyにノート
 
-$misskey_note_ver = 20261116;
+$misskey_note_ver = 20261127;
 
 $misskey_servers = $misskey_servers ??
 	[
@@ -262,7 +262,7 @@ class misskey_note
 
 		check_same_origin();
 
-		$misskey_server_radio = (string)filter_input_data('POST', "misskey_server_radio", FILTER_VALIDATE_URL);
+		$misskey_server_radio = validated_url(filter_input_data('POST', "misskey_server_radio"));
 		setcookie("misskey_server_radio_cookie", $misskey_server_radio, time() + (86400 * 30), "", "", false, true);
 
 		if (!$misskey_server_radio) {

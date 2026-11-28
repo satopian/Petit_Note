@@ -174,7 +174,7 @@ class connect_misskey_api{
 
 		$resid = $_SESSION['current_resid'] ?? '';
 		$fixed_link = $root_url.'?resno='.$no.'&resid='.$resid;
-		$fixed_link = filter_var($fixed_link,FILTER_VALIDATE_URL) ? $fixed_link : '';
+		$fixed_link = validated_url($fixed_link);
 		$article_url_link = $article_url_link ? $fixed_link : '';
 		$com=str_replace(["\r\n","\r"],"\n",$com);
 		$com=$com ? $com."\n" :'';

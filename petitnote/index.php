@@ -3,8 +3,8 @@
 //https://paintbbs.sakura.ne.jp/
 //1スレッド1ログファイル形式のスレッド式画像掲示板
 
-$petit_ver='v3.37.8';
-$petit_lot='lot.20261117';
+$petit_ver='v3.38.3';
+$petit_lot='lot.20261128';
 
 $lang = ($http_langs = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')
   ? explode( ',', $http_langs )[0] : '';
@@ -20,13 +20,13 @@ if(!is_file(__DIR__.'/functions.php')){
 	die(__DIR__.'/functions.php'.($en ? ' does not exist.':'がありません。'));
 }
 require_once(__DIR__.'/functions.php');
-if(!isset($functions_ver)||$functions_ver<20261117){
+if(!isset($functions_ver)||$functions_ver<20261128){
 	die($en?'Please update functions.php to the latest version.':'functions.phpを最新版に更新してください。');
 }
 
 check_file(__DIR__.'/misskey_note.inc.php');
 require_once(__DIR__.'/misskey_note.inc.php');
-if(!isset($misskey_note_ver)||$misskey_note_ver<20261116){
+if(!isset($misskey_note_ver)||$misskey_note_ver<20261127){
 	die($en?'Please update misskey_note.inc.php to the latest version.':'misskey_note.inc.phpを最新版に更新してください。');
 }
 
@@ -38,7 +38,7 @@ if(!isset($save_inc_ver)||$save_inc_ver<20260501){
 
 check_file(__DIR__.'/search.inc.php');
 require_once(__DIR__.'/search.inc.php');
-if(!isset($search_inc_ver)||$search_inc_ver<20261116){
+if(!isset($search_inc_ver)||$search_inc_ver<20261128){
 	die($en?'Please update search.inc.php to the latest version.':'search.inc.phpを最新版に更新してください。');
 }
 
@@ -311,7 +311,7 @@ function post(): void {
 	$hide_animation=(bool)filter_input_data('POST','hide_animation',FILTER_VALIDATE_BOOLEAN);
 	$check_elapsed_days=false;
 
-	$url = t(filter_input_data('POST','url',FILTER_VALIDATE_URL));
+	$url = t(validated_url(filter_input_data('POST','url')));
 	$url= (adminpost_valid() || $use_url_input_field) ? $url : '';
 
 	$pwd=$pwd ?: t(filter_input_data('COOKIE','pwdc'));//未入力ならCookieのパスワード
@@ -788,7 +788,7 @@ function post(): void {
 		$data['label_subject']=NOTICE_MAIL_SUBJECT;
 		$data['to'] = $to_mail;
 		$data['name'] = $name;
-		$data['url'] = filter_var($url,FILTER_VALIDATE_URL) ? $url:'';
+		$data['url'] = validated_url($url);
 		$data['title'] = $sub;
 		if($imgfile){
 			$data['option'][] = [NOTICE_MAIL_IMG,$root_url.IMG_DIR.$imgfile];//拡張子があったら
@@ -1009,7 +1009,7 @@ function paint(): void{
 	$pich = max($pich, $pmin_h); // 最低の高さチェック
 	$picw = min($picw, $pmax_w); // 最大の幅チェック
 	$pich = min($pich, $pmax_h); // 最大の高さチェック
-	
+
 	setcookie("appc", $app, time() + (60 * 60 * 24 * 30), "", "", $httpsonly, true); //アプレット選択
 
 	$mode = (string)filter_input_data('POST', 'mode');
@@ -1189,7 +1189,7 @@ function paintcom(): void {
 
 	$namec=h((string)filter_input_data('COOKIE','namec'));
 	$pwdc=h((string)filter_input_data('COOKIE','pwdc'));
-	$urlc=h((string)filter_input_data('COOKIE','urlc',FILTER_VALIDATE_URL));
+	$urlc=h(validated_url(filter_input_data('COOKIE','urlc')));
 
 	$adminpost = adminpost_valid();
 	$use_hide_painttime = $use_hide_painttime ?? false;
@@ -1701,6 +1701,7 @@ function img_replace(): void {
 	$thumbnail = make_thumbnail($imgfile,$time,$max_w,$max_h);//サムネイル作成
 
 	$hide_thumbnail = ($_imgfile && (strpos($_thumbnail,'hide_')!==false||$set_all_images_to_nsfw)) ? 'hide_' : '';
+
 	$thumbnail =  $hide_thumbnail.$thumbnail;
 
 	//描画時間追加
@@ -2094,7 +2095,7 @@ function edit(): void {
 	$pwd=(string)filter_input_data('POST','pwd');
 	$pwdc=(string)filter_input_data('COOKIE','pwdc');
 	$pwd = $pwd ?: $pwdc;
-	$url = t(filter_input_data('POST','url',FILTER_VALIDATE_URL));
+	$url = t(validated_url(filter_input_data('POST','url')));
 
 	$admindel=(admindel_valid() || is_adminpass($pwd));
 
@@ -2355,7 +2356,8 @@ function del(): void {
 
 	$count_r_arr=count($r_arr);
 	[$d_no,$d_sub,$d_name,$s_verified,$d_com,$d_url,$d_imgfile,$d_w,$d_h,$d_thumbnail,$d_painttime,$d_log_img_hash,$d_tool,$d_pchext,$d_time,$d_first_posted_time,$d_host,$d_userid,$d_hash,$d_oya]=explode("\t",trim($r_arr[0]));
-	$res_oya_deleted=(!$d_name && !$d_com && !$d_url && !$d_imgfile && !$d_userid && ($d_oya==='oya'));
+	
+	$res_oya_deleted= ($d_oya==='oya' && is_oya_row_blank([$d_name,$d_com,$d_url ,$d_imgfile,$d_userid]));
 
 	if(($oya==='oya')||(($count_r_arr===2) && $res_oya_deleted)){//スレッド削除?
 
@@ -2370,12 +2372,21 @@ function del(): void {
 		$j=0;
 		foreach($alllog_arr as $j =>$_val){//全体ログ
 			if (strpos(trim($_val), $no . "\t") === 0) {//全体ログで$noが一致したら
+				$flag = true;
 				break;
 			}
 		}
 
+		if(!$flag){
+			closeFile ($rp);
+			closeFile($fp);
+			error($en?'This operation has failed.':'失敗しました。');
+		}
+		$flag = false;
+
 		[$no_,$sub_,$name_,$verified_,$com_,$url_,$_imgfile_,$w_,$h_,$thumbnail_,$painttime_,$log_img_hash_,$tool_,$pchext_,$time_,$first_posted_time_,$host_,$userid_,$hash_,$oya_]=explode("\t",trim($_val));
-		$alllog_oya_deleted=($no===$no_ && !$name_ && !$com_ && !$url_ && !$_imgfile_ && !$userid_ && ($oya_==='oya'));
+		$alllog_oya_deleted = ($no === $no_ && $oya_==='oya') && is_oya_row_blank([$name_,$com_,$url_,$_imgfile_,$userid_]);
+
 
 		if(($alllog_oya_deleted && ($no===$no_))||($id===$time_ && $no===$no_)){
 			if(!$alllog_oya_deleted && !$admindel && !pwd_verify($pwd,$hash_)){
@@ -2646,7 +2657,8 @@ function view(): void {
 	//Cookie
 	$namec=h((string)filter_input_data('COOKIE','namec'));
 	$pwdc=h((string)filter_input_data('COOKIE','pwdc'));
-	$urlc=h((string)filter_input_data('COOKIE','urlc',FILTER_VALIDATE_URL));
+	$urlc=h(validated_url(filter_input_data('COOKIE','urlc')));
+
 	$nsfwc=(bool)filter_input_data('COOKIE','nsfwc',FILTER_VALIDATE_BOOLEAN);
 	$set_nsfw_show_hide=(bool)filter_input_data('COOKIE','p_n_set_nsfw_show_hide',FILTER_VALIDATE_BOOLEAN);
 
@@ -2907,7 +2919,7 @@ function res (): void {
 	//Cookie
 	$namec=h((string)filter_input_data('COOKIE','namec'));
 	$pwdc=h((string)filter_input_data('COOKIE','pwdc'));
-	$urlc=h((string)filter_input_data('COOKIE','urlc',FILTER_VALIDATE_URL));
+	$urlc=h(validated_url(filter_input_data('COOKIE','urlc')));
 	$nsfwc=(bool)filter_input_data('COOKIE','nsfwc',FILTER_VALIDATE_BOOLEAN);
 	$set_nsfw_show_hide=(bool)filter_input_data('COOKIE','p_n_set_nsfw_show_hide',FILTER_VALIDATE_BOOLEAN);
 
@@ -2940,7 +2952,7 @@ function res (): void {
 		file_put_contents($index_cache_json,json_encode([]),LOCK_EX);
 		chmod($index_cache_json,0600);
 	}
-	
+
 	$admin_pass= null;
 	$templete= $res_catalog ? 'res_catalog.html' : 'res.html';
 	include __DIR__.'/'.$skindir.$templete;
