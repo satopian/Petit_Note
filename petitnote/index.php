@@ -3,7 +3,7 @@
 //https://paintbbs.sakura.ne.jp/
 //1スレッド1ログファイル形式のスレッド式画像掲示板
 
-$petit_ver='v3.38.3';
+$petit_ver='v3.38.5';
 $petit_lot='lot.20261128';
 
 $lang = ($http_langs = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')
@@ -486,7 +486,7 @@ function post(): void {
 		$is_file_upfile=true;
 	}
 
-	if(!$is_file_upfile&&!$com){
+	if(!$is_file_upfile&& $com === ''){
 		error($en?'Please write something.':'何か書いて下さい。');
 	}
 
@@ -2181,7 +2181,7 @@ function edit(): void {
 	$url = $formatted_post['url'];
 	$com = $formatted_post['com'];
 
-	if(!$_imgfile && !$com && !$admindel){
+	if(!$_imgfile && $com === '' && !$admindel){
 		closeFile($rp);
 		closeFile($fp);
 		error($en?'Please write something.':'何か書いて下さい。');

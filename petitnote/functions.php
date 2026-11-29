@@ -559,7 +559,7 @@ function create_res(array $line,array $options=[]): array {
 	$three_point_sub = ($isset_catalog && (mb_strlen($sub)>15)) ? '…' :'';
 	$webpimg = $imgfile ? is_file('webp/'.$time.'t.webp') : false;
 	$com = (!$isset_catalog || $isset_search) ? $com : '';
-	$com = $com ? (!$isset_search ? str_replace('"\n"',"\n",$com) : str_replace('"\n"'," ",$com)) : '';
+	$com = $com !=='' ? (!$isset_search ? str_replace('"\n"',"\n",$com) : str_replace('"\n"'," ",$com)) : '';
 	$adminpost_valid = adminpost_valid();
 	$admindel_valid = admindel_valid();
 	$is_admin = $admindel_valid || $adminpost_valid;
@@ -847,7 +847,7 @@ function zero_check($str): bool {
 function com(?string $str,?string $verified=""): string {
 	global $use_autolink;
 
-	if(!$str){
+	if($str === null || $str === ''){
 		return '';
 	}
 
