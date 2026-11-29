@@ -2,7 +2,7 @@
 // Mastodon、misskey等の分散型SNSへ記事を共有するクラス
 //Petit Note (c)さとぴあ @satopian 2021-2026 MIT License
 //https://paintbbs.sakura.ne.jp/
-$sns_share_inc_ver = 20260806;
+$sns_share_inc_ver = 20261129;
 class sns_share
 {
 
@@ -90,7 +90,7 @@ class sns_share
 			}
 		}
 		$share_url .= $encoded_t . '%20' . $encoded_u;
-		$share_url = filter_var($share_url, FILTER_VALIDATE_URL) ? $share_url : '';
+		$share_url = validated_url($share_url);
 		$share_url = (parse_url($share_url, PHP_URL_SCHEME) === "https") ? $share_url : '';
 
 		if (!$share_url) {
