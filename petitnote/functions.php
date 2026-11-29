@@ -2,7 +2,7 @@
 //Petit Note (c)さとぴあ @satopian 2021-2026 MIT License
 //https://paintbbs.sakura.ne.jp/
 
-$functions_ver=20261128;
+$functions_ver=20261129;
 
 //IPアドレス関連処理のインスタンスを作成
 $checkip = new CheckIp();
@@ -603,7 +603,7 @@ function create_res(array $line,array $options=[]): array {
 		'webpimg' => $webpimg ? 'webp/'.$time.'t.webp' :false,
 		'hide_thumbnail' => $hide_thumbnail, //サムネイルにぼかしをかける時
 		'link_thumbnail' => $link_thumbnail, //サムネイルにリンクがある時
-		'not_deleted' => !is_oya_row_blank([$name,$com,$url,$imgfile,$userid]), //表示する記事がある親
+		'not_deleted' => $oya ==='oya' ? !is_oya_row_blank([$name,$com,$url,$imgfile,$userid]) : true, //表示する記事がある親
 	];
 
 	foreach($res as $key=>$val){
