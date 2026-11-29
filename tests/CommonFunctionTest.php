@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
+use PHPUnit\Framework\Attributes\UsesFunction;
 use PHPUnit\Framework\TestCase;
-
+#[UsesFunction('validated_url')]
 final class CommonFunctionTest extends TestCase
 {
     /**
