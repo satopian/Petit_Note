@@ -627,6 +627,7 @@ function is_oya_row_blank(array $values): bool {
 	}
 	return true;
 }
+
 /**
  * ペイントツールの略称を正式名称に変換する
  * @param string|null $tool ペイントツールの略称

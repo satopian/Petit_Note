@@ -3,8 +3,8 @@
 //https://paintbbs.sakura.ne.jp/
 //1スレッド1ログファイル形式のスレッド式画像掲示板
 
-$petit_ver='v3.38.5';
-$petit_lot='lot.20261128';
+$petit_ver='v3.38.6';
+$petit_lot='lot.20261129';
 
 $lang = ($http_langs = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')
   ? explode( ',', $http_langs )[0] : '';
@@ -2356,8 +2356,8 @@ function del(): void {
 
 	$count_r_arr=count($r_arr);
 	[$d_no,$d_sub,$d_name,$s_verified,$d_com,$d_url,$d_imgfile,$d_w,$d_h,$d_thumbnail,$d_painttime,$d_log_img_hash,$d_tool,$d_pchext,$d_time,$d_first_posted_time,$d_host,$d_userid,$d_hash,$d_oya]=explode("\t",trim($r_arr[0]));
-	
-	$res_oya_deleted= ($d_oya==='oya' && is_oya_row_blank([$d_name,$d_com,$d_url ,$d_imgfile,$d_userid]));
+
+	$res_oya_deleted = ($d_oya==='oya' && is_oya_row_blank([$d_name,$d_com,$d_url,$d_imgfile,$d_userid]));
 
 	if(($oya==='oya')||(($count_r_arr===2) && $res_oya_deleted)){//スレッド削除?
 
