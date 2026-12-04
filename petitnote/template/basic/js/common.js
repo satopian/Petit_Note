@@ -863,6 +863,7 @@ class petitNoteImagePreview {
             testImg.onload = () => {
               if (testImg.naturalWidth <= 0) {
                 error();
+                return;
               }
 
               preview.src = result; // メモリ上の画像を表示
