@@ -372,17 +372,6 @@ final class CommonFunctionTest extends TestCase
             [true, '', '', '', '', ['name' => 'anonymous', 'sub' => 'No subject', 'url' => '', 'com' => '']],
         ];
     }
-    /**
-     * @dataProvider createFormattedTextForSearchProvider
-     * @covers       create_formatted_text_for_search
-     */
-    public function createFormattedTextForSearch($str, string $expected): void
-    {
-
-        $actual = create_formatted_text_for_search($str);
-
-        $this->assertEquals($expected, $actual);
-    }
 
     public static function createFormattedTextForSearchProvider(): array
     {
