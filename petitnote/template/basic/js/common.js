@@ -332,57 +332,81 @@ const set_app_select_submit = (event) => {
   }
 };
 
-/**
- * @type {any} snsWindow
- */
-var snsWindow = null; // グローバル変数としてウィンドウオブジェクトを保存する
-
-/**
- * shareするSNSのserver一覧を開く
- * @param {Event} event
- * @param {number} width
- * @param {number} height
- */
-const open_sns_server_window = (event, width = 600, height = 600) => {
-  event.preventDefault(); // デフォルトのリンクの挙動を中断
-
-  if (isAutomaticBrowser()) {
-    return;
+class petitNoteSNSShare {
+  constructor() {
+    /**
+     * @type {any} this.snsWindow
+     */
+    this.snsWindow = null; // グローバル変数としてウィンドウオブジェクトを保存する
+    this.url = "";
+    this.listener();
   }
 
-  // 幅と高さが数値であることを確認
-  // 幅と高さが正の値であることを確認
-  if (isNaN(width) || width < 300 || isNaN(height) || height < 300) {
-    width = 600; // デフォルト値
-    height = 600; // デフォルト値
-  }
-  const target = event.currentTarget;
-
-  const url =
-    (target instanceof HTMLElement && target.dataset.shareurl) ||
-    (target instanceof HTMLAnchorElement ? target.href : "");
-
-  const windowFeatures = "width=" + width + ",height=" + height; // ウィンドウのサイズを指定
-
-  if (snsWindow && !snsWindow.closed) {
-    snsWindow.focus(); // 既に開かれているウィンドウがあればフォーカスする
-  } else {
-    if (!url) {
-      console.error("Invalid target for SNS server window.");
+  /**
+   * shareするSNSのserver一覧を開く
+   * @param {Event} e Event
+   * @param {HTMLElement} target Event.currentTarget
+   * @param {number} width
+   * @param {number} height
+   */
+  open_sns_server_window(e, target, width = 600, height = 600) {
+    e.preventDefault(); // 通常のリンク遷移を防ぐ
+    if (isAutomaticBrowser()) {
       return;
     }
-    snsWindow = window.open(url, "_blank", windowFeatures); // 新しいウィンドウを開く
+
+    // 幅と高さが数値であることを確認
+    // 幅と高さが正の値であることを確認
+    if (isNaN(width) || width < 300 || isNaN(height) || height < 300) {
+      width = 600; // デフォルト値
+      height = 600; // デフォルト値
+    }
+    this.url =
+      (target instanceof HTMLElement && target.dataset.shareurl) ||
+      (target instanceof HTMLAnchorElement ? target.href : "");
+
+    const windowFeatures = "width=" + width + ",height=" + height; // ウィンドウのサイズを指定
+    if (this.snsWindow && !this.snsWindow.closed) {
+      this.snsWindow.focus(); // 既に開かれているウィンドウがあればフォーカスする
+    } else {
+      if (!this.url) {
+        console.error("Invalid target for SNS server window.");
+        return;
+      }
+      this.snsWindow = window.open(this.url, "_blank", windowFeatures); // 新しいウィンドウを開く
+
+      if (!this.snsWindow) {
+        console.error("Invalid target for SNS server window.");
+        return;
+      }
+      this.snsWindow.addEventListener("blur", () => {
+        if (this.snsWindow.location.href === this.url) {
+          this.snsWindow.close(); // URLが変更されていない場合はウィンドウを閉じる
+        }
+      });
+    }
   }
   /**
    * ウィンドウがフォーカスを失った時の処理
-   * @param {Event} event
    */
-  snsWindow.addEventListener("blur", () => {
-    if (snsWindow.location.href === url) {
-      snsWindow.close(); // URLが変更されていない場合はウィンドウを閉じる
-    }
-  });
-};
+  listener() {
+    document.addEventListener("click", (e) => {
+      const target =
+        e.target instanceof Element
+          ? e.target.closest("[data-shareurl]")
+          : null;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const { width, height } = target.dataset;
+      this.open_sns_server_window(e, target, Number(width), Number(height));
+    });
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  new petitNoteSNSShare();
+});
 
 /**
  * URLクエリからresidを取得して指定idへページ内を移動
