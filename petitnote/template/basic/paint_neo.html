@@ -67,6 +67,7 @@ button#neo-appletfit{
 <script src="<?=h($skindir)?>js/visibility-change-title-rewrite.js?<?=h($petit_lot)?>"></script>
 <!-- NEOを使う -->
 <script>
+"use strict";
 document.paintBBSCallback = function (str) {
 console.log('paintBBSCallback', str)
 if (str == 'check') {
@@ -152,7 +153,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 		<option value="5">5</option>
 	</select>
 </span>
-<button type="button" id="neo-appletfit" onclick="appFit.onClick()"><?php if($en):?>App Fit<?php else:?>フィット<?php endif;?></button>
+<button type="button" id="neo-appletfit"><?php if($en):?>App Fit<?php else:?>フィット<?php endif;?></button>
 </div>
 </nav>
 </header>
@@ -263,24 +264,25 @@ Neo.params ={
 
 </div>
 <div class="palette_wrap">
-<div class="palette"><FORM name="Palette">
-<span class="palette_desc">PALETTE</span> <INPUT type="button" VALUE="<?php if($en):?>Save<?php else:?>一時保存<?php endif;?>" OnClick="PaletteSave()"><br>
+<div class="palette"><form name="Palette">
+<span class="palette_desc">PALETTE</span> <INPUT type="button" VALUE="<?php if($en):?>Save<?php else:?>一時保存<?php endif;?>" onclick="PaletteSave()"><br>
 <select name="select" size="<?=h($palsize)?>" onChange="setPalette()" class="palette_select">
 <option><?php if($en):?>saved palette<?php else:?>一時保存パレット<?php endif;?></option>
 <?php foreach($arr_dynp as $palname):?>
 	<option><?=h($palname)?></option>
 <?php endforeach;?>
 </select>
-<INPUT type="button" VALUE="<?php if($en):?>New<?php else:?>作成<?php endif;?>" OnClick="PaletteNew()">
-<INPUT type="button" VALUE="<?php if($en):?>Renew<?php else:?>変更<?php endif;?>" OnClick="PaletteRenew()">
-<INPUT type="button" VALUE="<?php if($en):?>Del<?php else:?>削除<?php endif;?>" OnClick="PaletteDel()"><br>
-<INPUT type="button" VALUE="<?php if($en):?>Brighten<?php else:?>明＋<?php endif;?>" OnClick="P_Effect(10)">
-<INPUT type="button" VALUE="<?php if($en):?>Darken<?php else:?>明－<?php endif;?>" OnClick="P_Effect(-10)">
-<INPUT type="button" VALUE="<?php if($en):?>Invert<?php else:?>反転<?php endif;?>" OnClick="P_Effect(255)">
+<INPUT type="button" VALUE="<?php if($en):?>New<?php else:?>作成<?php endif;?>" onclick="PaletteNew()">
+<INPUT type="button" VALUE="<?php if($en):?>Renew<?php else:?>変更<?php endif;?>" onclick="PaletteRenew()">
+<INPUT type="button" VALUE="<?php if($en):?>Del<?php else:?>削除<?php endif;?>" onclick="PaletteDel()"><br>
+<INPUT type="button" VALUE="<?php if($en):?>Brighten<?php else:?>明＋<?php endif;?>" onclick="P_Effect(10)">
+<INPUT type="button" VALUE="<?php if($en):?>Darken<?php else:?>明－<?php endif;?>" onclick="P_Effect(-10)">
+<INPUT type="button" VALUE="<?php if($en):?>Invert<?php else:?>反転<?php endif;?>" onclick="P_Effect(255)">
 <hr class="palette_hr">
 <div id="pickr-container"></div>
 <span class="palette_desc">COLOR</span>
 <script>
+"use strict";
 // Pickrの初期化
 const pickr = Pickr.create({
     el: "#pickr-container",
@@ -339,14 +341,14 @@ document.addEventListener("neo:fullscreenchange", (e) => {
 <option value="1"><?php if($en):?>Current<?php else:?>現在<?php endif;?></option>
 <option value="2"><?php if($en):?>Add<?php else:?>追加<?php endif;?></option>
 </SELECT><br>
-<INPUT name="m_g" type="button" VALUE="<?php if($en):?>Get<?php else:?>取得<?php endif;?>" OnClick="PaletteMatrixGet()">
-<INPUT name="m_s" type="button" VALUE="<?php if($en):?>Set<?php else:?>セット<?php endif;?>" OnClick="PalleteMatrixSet()">
-<INPUT name="m_h" type="button" VALUE=" ? " OnClick="PalleteMatrixHelp()"><br>
+<INPUT name="m_g" type="button" VALUE="<?php if($en):?>Get<?php else:?>取得<?php endif;?>" onclick="PaletteMatrixGet()">
+<INPUT name="m_s" type="button" VALUE="<?php if($en):?>Set<?php else:?>セット<?php endif;?>" onclick="PalleteMatrixSet()">
+<INPUT name="m_h" type="button" VALUE=" ? " onclick="PalleteMatrixHelp()"><br>
 <TEXTAREA rows="1" name="setr" cols="13" onMouseOver="this.select()"></TEXTAREA><br>
-</FORM>
+</form>
 </div>
-<div class="palette_gradation"><FORM name="grad">
-<label class="palette_desc checkbox" ><INPUT type="checkbox" name="view" OnClick="showHideLayer()" id="grdchk">GRADATION&nbsp;</label><INPUT type="button" VALUE=" OK " OnClick="ChengeGrad()"><br>
+<div class="palette_gradation"><form name="grad">
+<label class="palette_desc checkbox" ><INPUT type="checkbox" name="view" onclick="showHideLayer()" id="grdchk">GRADATION&nbsp;</label><INPUT type="button" VALUE=" OK " onclick="ChengeGrad()"><br>
 <SELECT name="p_st" onChange="GetPalette()">
 <option>1</option>
 <option>2</option>
@@ -382,10 +384,12 @@ document.addEventListener("neo:fullscreenchange", (e) => {
 </SELECT><input class="gradationColorInputText" type="text" name="ped" size="8" onKeyPress="Chenge_()" onChange="Chenge_()">
 <input class="gradationColorInputColorPicker" type="color" name="colorPickerPed" size="8"  onChange="colorPickerChange()" value="#ffffff">
 <div id="psft"></div>
-</FORM></div>
-<Script>
+</form>
+</div>
+<script>
+"use strict";
 if(DynamicColor) PaletteListSetColor();
-</Script>
+</script>
 </div>
 </div>
 <div class="centering">
@@ -424,6 +428,7 @@ class appletFit{
 		this.neo_origAppW = <?=h($appw)?>;
 		this.neo_origAppH = <?=h($apph)?>;
 		this.resizeTicking = false;
+		this.appFitBtn = document.getElementById("neo-appletfit");
 		this.listener();
 	}
 
@@ -443,14 +448,14 @@ class appletFit{
 			Neo.disableGridTouchMove = false;
 		}
 	}
-	onClick(){
+	handleClick(){
 		this.view = document.getElementById("neo-pageView");
 		if(!this.view){
 			return;
 		}
 		this.isFit = !this.isFit;
-		const btn = document.getElementById("neo-appletfit");
-		btn.textContent = this.isFit ? this.fitLabel.on : this.fitLabel.off;
+
+		this.appFitBtn.textContent = this.isFit ? this.fitLabel.on : this.fitLabel.off;
 		this.applyFit();
 		Neo.resizeCanvas();
 		requestAnimationFrame(() => {
@@ -459,6 +464,11 @@ class appletFit{
 		});
 	}
 	listener(){
+		if (!this.appFitBtn) {
+			console.warn("#neo-appletfit not found. The fit button is disabled.");
+			return;
+		}
+		this.appFitBtn.addEventListener("click", () => this.handleClick());
 		// 画面サイズが変わったとき(フィット中だけ追従)
 		window.addEventListener("resize", () => {
 			if (!this.isFit || this.resizeTicking) return;
