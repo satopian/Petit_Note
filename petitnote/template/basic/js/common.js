@@ -332,6 +332,9 @@ const set_app_select_submit = (event) => {
   }
 };
 
+/**
+ * shareするSNSのserver一覧を開く
+ */
 class petitNoteSNSShare {
   constructor() {
     /**
@@ -344,13 +347,11 @@ class petitNoteSNSShare {
 
   /**
    * shareするSNSのserver一覧を開く
-   * @param {Event} e Event
    * @param {HTMLElement} target Event.currentTarget
    * @param {number} width
    * @param {number} height
    */
-  open_sns_server_window(e, target, width = 600, height = 600) {
-    e.preventDefault(); // 通常のリンク遷移を防ぐ
+  open_sns_server_window(target, width = 600, height = 600) {
     if (isAutomaticBrowser()) {
       return;
     }
@@ -376,19 +377,22 @@ class petitNoteSNSShare {
       this.snsWindow = window.open(this.url, "_blank", windowFeatures); // 新しいウィンドウを開く
 
       if (!this.snsWindow) {
-        console.error("Invalid target for SNS server window.");
+        console.error("Failed to open SNS server window.");
         return;
       }
+      /**
+       * ウィンドウがフォーカスを失った時の処理
+       */
       this.snsWindow.addEventListener("blur", () => {
-        if (this.snsWindow.location.href === this.url) {
-          this.snsWindow.close(); // URLが変更されていない場合はウィンドウを閉じる
-        }
+        try {
+          const resolvedUrl = new URL(this.url, location.href).href;
+          if (this.snsWindow.location.href === resolvedUrl) {
+            this.snsWindow.close(); // URLが変更されていない場合はウィンドウを閉じる
+          }
+        } catch {}
       });
     }
   }
-  /**
-   * ウィンドウがフォーカスを失った時の処理
-   */
   listener() {
     document.addEventListener("click", (e) => {
       const target =
@@ -398,8 +402,9 @@ class petitNoteSNSShare {
       if (!(target instanceof HTMLElement)) {
         return;
       }
+      e.preventDefault();
       const { width, height } = target.dataset;
-      this.open_sns_server_window(e, target, Number(width), Number(height));
+      this.open_sns_server_window(target, Number(width), Number(height));
     });
   }
 }

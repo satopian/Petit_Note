@@ -209,6 +209,7 @@
 	<div class="clear"></div>
 	<div class="res_button_wrap">
 		<?php if ($resmode && $resform && $resname && !$res_max_over): ?>
+			<button class="copy_button" id="copy_button"><?php if ($en): ?>Copy the poster name<?php else: ?>投稿者名をコピー<?php endif; ?></button>
 			<script>
 				const add_to_com = () => {
 					const textField = document.getElementById("res_com");
@@ -223,8 +224,8 @@
 					textField.setSelectionRange(newCursorPosition, newCursorPosition); // テキストフィールドにフォーカスを設定
 					textField.focus();
 				}
+				document.getElementById("copy_button").addEventListener("click", () => add_to_com());
 			</script>
-			<button class="copy_button" onclick="add_to_com()"><?php if ($en): ?>Copy the poster name<?php else: ?>投稿者名をコピー<?php endif; ?></button>
 		<?php endif; ?>
 
 		<?php if (!$resmode): ?>
