@@ -83,6 +83,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <link rel="stylesheet" href="./app/neo/neo.css?<?=h($parameter_day)?><?=h($petit_lot)?>">
 <script src="./app/neo/neo.js?<?=h($parameter_day)?><?=h($petit_lot)?>"></script>
 <script>
+	"use strict";
 	//NEOの画像受信後の処理と画面移動
 	Neo.handleExit = ()=>{
 	<?php if($rep):?>
@@ -139,6 +140,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 		<input type="radio" name="1" id="2" onclick="Neo.setToolSide(false)" checked="checked" class="nts_radio"><label class="ntslabel" for="2"><?php if($en):?>Right<?php else:?>右へ<?php endif;?></label>
 </span>
 <script>
+	"use strict";
 	document.addEventListener("DOMContentLoaded", (e) => {
 			Neo.setStabilizeLevel(1);//0-5の範囲で手ぶれ補正の初期値を設定する
 	});
