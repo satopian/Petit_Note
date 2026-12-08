@@ -444,6 +444,39 @@ window.addEventListener("pageshow", () => {
 });
 
 /**
+ * data-action属性を持つ要素のクリックイベントを処理する
+ */
+document.addEventListener("click", (e) => {
+  const target = e.target;
+  const el = target instanceof Element ? target.closest("[data-action]") : null;
+  if (!el || !(el instanceof HTMLElement)) {
+    return;
+  }
+  const action = el.dataset.action;
+  switch (action) {
+    case "historyback":
+      //ヒストリーバック
+      e.preventDefault();
+      history.back();
+      break;
+    case "close":
+      //ウィンドウを閉じる
+      e.preventDefault();
+      window.close();
+      break;
+    case "download":
+      //ダウンロード
+      e.preventDefault();
+      const downloadUrl = el.dataset.downloadurl;
+      if (downloadUrl) {
+        location.href = downloadUrl;
+      }
+    default:
+      break;
+  }
+});
+
+/**
  * データセットでPOSTして表示を切り替える
  */
 document.addEventListener("click", async (e) => {

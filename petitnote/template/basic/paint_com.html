@@ -94,7 +94,7 @@
 			<div class="error">
 				<?php if (!$tmps): ?>
 					<?php if ($en): ?>The images was not found.<?php else: ?>画像が見当たりません。<?php endif; ?><br>
-					<a href="#" onClick="history.back();return false;"><?php if ($en): ?>Back<?php else: ?>もどる<?php endif; ?></a>
+					<a href="#" data-action="historyback"><?php if ($en): ?>Back<?php else: ?>もどる<?php endif; ?></a>
 			</div>
 		<?php endif; ?>
 		<?php if ($tmps): ?>
