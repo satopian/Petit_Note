@@ -135,18 +135,12 @@ document.addEventListener('DOMContentLoaded',()=>{
 <header>
 <nav>
 <div style= "max-width:calc(<?=h($appw)?>px + 176px);min-width:max-content" class="app_toolleft"> 
-<span class="nts_radiowrap"><?php if($en):?>Tool<?php else:?>ツールを<?php endif;?>
-		<input type="radio" name="1" id="1" onclick="Neo.setToolSide(true)" class="nts_radio"><label class="ntslabel" for="1"><?php if($en):?>Left<?php else:?>左へ<?php endif;?></label>
-		<input type="radio" name="1" id="2" onclick="Neo.setToolSide(false)" checked="checked" class="nts_radio"><label class="ntslabel" for="2"><?php if($en):?>Right<?php else:?>右へ<?php endif;?></label>
+<span class="nts_radiowrap" id="neo-tool-side"><?php if($en):?>Tool<?php else:?>ツールを<?php endif;?>
+		<input type="radio" name="1" class="nts_radio" id="nts_radio1"  data-value="true"><label class="ntslabel" for="nts_radio1"><?php if($en):?>Left<?php else:?>左へ<?php endif;?></label>
+		<input type="radio" name="1" class="nts_radio" id="nts_radio2" data-value="false" checked="checked" class="nts_radio"><label class="ntslabel" for="nts_radio2"><?php if($en):?>Right<?php else:?>右へ<?php endif;?></label>
 </span>
-<script>
-	"use strict";
-	document.addEventListener("DOMContentLoaded", (e) => {
-			Neo.setStabilizeLevel(1);//0-5の範囲で手ぶれ補正の初期値を設定する
-	});
-</script>
 <span class="nts_radiowrap"><span class="stabilizer_label"><?php if($en):?>Stabilizer<?php else:?>手ぶれ補正<?php endif;?></span>
-	<select oninput="Neo.setStabilizeLevel(this.value)">
+	<select id="stabilize-level">
 		<option value="0">0</option>
 		<option value="1" selected>1</option>
 		<option value="2">2</option>
@@ -155,6 +149,30 @@ document.addEventListener('DOMContentLoaded',()=>{
 		<option value="5">5</option>
 	</select>
 </span>
+<script>
+	"use strict";
+		const neo_toolSide = document.getElementById('neo-tool-side');
+		if(neo_toolSide){
+			neo_toolSide.addEventListener('change', (e) => {
+				if(!e.target)return
+				if(e.target instanceof HTMLInputElement){
+					if(e.target.dataset?.value){
+						Neo.setToolSide(e.target.dataset.value === 'true');
+					}
+				}
+			});
+		}
+	document.addEventListener("DOMContentLoaded", (e) => {
+			Neo.setStabilizeLevel(1);//0-5の範囲で手ぶれ補正の初期値を設定する
+	});
+
+	const neo_stabilizeLevel = document.getElementById('stabilize-level');
+	if(neo_stabilizeLevel){
+		neo_stabilizeLevel.addEventListener('input', (e) => {
+			Neo.setStabilizeLevel(e.target.value);
+		});
+	}
+</script>
 <button type="button" id="neo-appletfit"><?php if($en):?>App Fit<?php else:?>フィット<?php endif;?></button>
 </div>
 </nav>
@@ -366,8 +384,8 @@ document.addEventListener("neo:fullscreenchange", (e) => {
 <option>12</option>
 <option>13</option>
 <option>14</option>
-</SELECT><input class="gradationColorInputText" type="text" name="pst" size="8" onKeyPress="Chenge_()" onChange="Chenge_()">
-<input class="gradationColorInputColorPicker" type="color" name="colorPickerPst" size="8"  onChange="colorPickerChange()" value="#ffffff"><br>
+</SELECT><input class="gradationColorInputText" type="text" name="pst" size="8">
+<input class="gradationColorInputColorPicker" type="color" name="colorPickerPst" onChange="colorPickerChange()" value="#ffffff"><br>
 <SELECT name="p_ed" onChange="GetPalette()">
 <option>1</option>
 <option>2</option>
@@ -383,7 +401,7 @@ document.addEventListener("neo:fullscreenchange", (e) => {
 <option selected>12</option>
 <option>13</option>
 <option>14</option>
-</SELECT><input class="gradationColorInputText" type="text" name="ped" size="8" onKeyPress="Chenge_()" onChange="Chenge_()">
+</SELECT><input class="gradationColorInputText" type="text" name="ped" size="8">
 <input class="gradationColorInputColorPicker" type="color" name="colorPickerPed" size="8"  onChange="colorPickerChange()" value="#ffffff">
 <div id="psft"></div>
 </form>
