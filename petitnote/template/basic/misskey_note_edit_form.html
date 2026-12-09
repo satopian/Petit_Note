@@ -27,7 +27,7 @@
 <?php include __DIR__.'/parts/edit_form_res_loop.html'?>
 			<div class="clear"></div>
 
-		<form action="./" method="POST" enctype="multipart/form-data" class="misskey_form" id="image_rep" onsubmit="return res_form_submit(event,'image_rep')">
+		<form action="./" method="POST" enctype="multipart/form-data" class="misskey_form" id="image_rep">
 	<div id="error_message_imgrep"></div>
 <textarea name="cw" class="post_cw" id="cw" placeholder="<?php if($en):?>CW<?php else:?>CW 注釈<?php endif;?>"></textarea><br>
 <textarea name="com" class="post_com" placeholder="<?php if($en):?>Comment<?php else:?>コメント<?php endif;?>"></textarea><br>
@@ -84,7 +84,6 @@ document.addEventListener("DOMContentLoaded", ()=> {
 </div>
 <div id="bottom"></div>
 <div id="page_top"><a class="icon-angles-up-solid"></a></div>
-<script>const paintcom = true;</script> 
 <?php include __DIR__.'/parts/footer_js.html';?>
 </body>
 </html>

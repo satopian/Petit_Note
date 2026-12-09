@@ -34,141 +34,163 @@ const isAutomaticBrowser = () => {
   return false;
 };
 
-/**
- * 非同期通信
- *
- * @param {Event} event
- * @param {string} formId
- * @returns {any}
- */
-const res_form_submit = (event, formId = "res_form") => {
-  event.preventDefault(); // 通常フォームの送信を中断
-
-  //第二引数が未指定の時はformId = 'res_form'
-  let error_message_Id;
-  if (formId === "res_form") {
-    error_message_Id = "error_message"; //エラーメッセージを表示する箇所のidを指定
-  } else if (formId === "image_rep") {
-    error_message_Id = "error_message_imgrep";
-  } else if (formId === "paint_forme") {
-    error_message_Id = "error_message_paintform";
-  } else if (formId === "download_forme") {
-    error_message_Id = "error_message_download";
-  } else if (formId === "before_delete") {
-    error_message_Id = "error_message_beforedelete";
-  } else if (formId === "aikotoba_form") {
-    error_message_Id = "error_message_aikotobaform";
-  } else {
-    console.error("Invalid form ID specified!");
-    return;
+class petitNoteFormSubmit {
+  constructor() {
+    this.lisner();
   }
-
   /**
-   * フォームデータを送信してリダイレクトやエラーメッセージの表示を行う
+   * 非同期通信
+   *
+   * @param {Event} event
+   * @param {string} formId
+   * @returns {any}
    */
-  const form = document.getElementById(formId);
-  if (form instanceof HTMLFormElement) {
-    const submitBtn = form.querySelector('input[type="submit"]');
-    const elem_error_message = document.getElementById(error_message_Id);
-    if (!elem_error_message || !(submitBtn instanceof HTMLInputElement)) {
-      return;
-    }
+  form_submit(event, formId = "res_form") {
+    event.preventDefault(); // 通常フォームの送信を中断
 
-    submitBtn.disabled = true; // 送信ボタンを無効化
-
-    if (isAutomaticBrowser()) {
-      elem_error_message.innerText = en
-        ? "The post has been rejected."
-        : "拒絶されました。";
+    //第二引数が未指定の時はformId = 'res_form'
+    let error_message_Id;
+    if (formId === "res_form") {
+      error_message_Id = "error_message"; //エラーメッセージを表示する箇所のidを指定
+    } else if (formId === "image_rep") {
+      error_message_Id = "error_message_imgrep";
+    } else if (formId === "paint_forme") {
+      error_message_Id = "error_message_paintform";
+    } else if (formId === "download_forme") {
+      error_message_Id = "error_message_download";
+    } else if (formId === "before_delete") {
+      error_message_Id = "error_message_beforedelete";
+    } else if (formId === "aikotoba_form") {
+      error_message_Id = "error_message_aikotobaform";
+    } else {
+      console.error("Invalid form ID specified!");
       return;
     }
 
     /**
-     * フォームデータを送信する
-     * @type {FormData} formData
+     * フォームデータを送信してリダイレクトやエラーメッセージの表示を行う
      */
-    const formData = new FormData(form);
-    formData.append("asyncflag", "true"); //画像差し換えそのものは非同期通信で行わない。
-    fetch("./", {
-      method: "POST",
-      mode: "same-origin",
-      headers: {
-        "X-Requested-With": "asyncflag",
-      },
-      body: formData,
-    })
-      .then((response) => {
-        if (response.ok) {
-          console.log(response.url);
-          console.log(response.redirected);
-          if (response.redirected) {
-            isForm_Submit = true; //ページ離脱処理で使う
-            return (window.location.href = response.url);
-          }
-          response.text().then((text) => {
-            if (text.startsWith("error\n")) {
-              submitBtn.disabled = false;
-              console.log(text);
-              const error_message = text.split("\n").slice(1).join("\n"); //"error\n"を除去
-              return (elem_error_message.innerText = error_message);
-            } else {
-              elem_error_message.innerText = "";
-            }
-            if (formId === "aikotoba_form") {
-              return location.reload();
-            }
-            if (formId !== "res_form") {
-              if (formId === "download_forme") {
-                submitBtn.disabled = false;
-              }
-              isForm_Submit = true; //ページ離脱処理で使う
-              //ヘッダX-Requested-Withをチェックしてfetchでの投稿をPHP側で中断し、
-              //エラーメッセージが返ってこなければ
-              return form.submit(); // 通常のフォームの送信を実行
-            }
-          });
-          return;
-        }
-        let response_status = response.status;
-        let resp_error_msg = "";
-        switch (response_status) {
-          case 400:
-            resp_error_msg = "Bad Request";
-            break;
-          case 401:
-            resp_error_msg = "Unauthorized";
-            break;
-          case 403:
-            resp_error_msg = "Forbidden";
-            break;
-          case 404:
-            resp_error_msg = "Not Found";
-            break;
-          case 500:
-            resp_error_msg = "Internal Server Error";
-            break;
-          case 502:
-            resp_error_msg = "Bad Gateway";
-            break;
-          case 503:
-            resp_error_msg = "Service Unavailable";
-            break;
-          default:
-            resp_error_msg = "Unknown Error";
-            break;
-        }
-        submitBtn.disabled = false;
-        return (elem_error_message.innerText =
-          response_status + " " + resp_error_msg);
+    const form = document.getElementById(formId);
+    if (form instanceof HTMLFormElement) {
+      const submitBtn = form.querySelector('input[type="submit"]');
+      const elem_error_message = document.getElementById(error_message_Id);
+      if (!elem_error_message || !(submitBtn instanceof HTMLInputElement)) {
+        return;
+      }
+
+      submitBtn.disabled = true; // 送信ボタンを無効化
+
+      if (isAutomaticBrowser()) {
+        elem_error_message.innerText = en
+          ? "The post has been rejected."
+          : "拒絶されました。";
+        return;
+      }
+
+      /**
+       * フォームデータを送信する
+       * @type {FormData} formData
+       */
+      const formData = new FormData(form);
+      formData.append("asyncflag", "true"); //画像差し換えそのものは非同期通信で行わない。
+      fetch("./", {
+        method: "POST",
+        mode: "same-origin",
+        headers: {
+          "X-Requested-With": "asyncflag",
+        },
+        body: formData,
       })
-      .catch((error) => {
-        submitBtn.disabled = false;
-        return (elem_error_message.innerText = en
-          ? "There was a problem with the fetch operation."
-          : "通信エラーが発生しました。");
-      });
+        .then((response) => {
+          if (response.ok) {
+            console.log(response.url);
+            console.log(response.redirected);
+            if (response.redirected) {
+              isForm_Submit = true; //ページ離脱処理で使う
+              return (window.location.href = response.url);
+            }
+            response.text().then((text) => {
+              if (text.startsWith("error\n")) {
+                submitBtn.disabled = false;
+                console.log(text);
+                const error_message = text.split("\n").slice(1).join("\n"); //"error\n"を除去
+                return (elem_error_message.innerText = error_message);
+              } else {
+                elem_error_message.innerText = "";
+              }
+              if (formId === "aikotoba_form") {
+                return location.reload();
+              }
+              if (formId !== "res_form") {
+                if (formId === "download_forme") {
+                  submitBtn.disabled = false;
+                }
+                isForm_Submit = true; //ページ離脱処理で使う
+                //ヘッダX-Requested-Withをチェックしてfetchでの投稿をPHP側で中断し、
+                //エラーメッセージが返ってこなければ
+                return form.submit(); // 通常のフォームの送信を実行
+              }
+            });
+            return;
+          }
+          const response_status = response.status;
+          const resp_error_msg =
+            this.status_code_error_message(response_status);
+          submitBtn.disabled = false;
+          return (elem_error_message.innerText =
+            response_status + " " + resp_error_msg);
+        })
+        .catch((error) => {
+          submitBtn.disabled = false;
+          return (elem_error_message.innerText = en
+            ? "There was a problem with the fetch operation."
+            : "通信エラーが発生しました。");
+        });
+    }
   }
-};
+  /**
+   * ステータスコードに対応するエラーメッセージを返す
+   * @param {number} response_status
+   * @returns {string}
+   */
+  status_code_error_message(response_status) {
+    switch (response_status) {
+      case 400:
+        return "Bad Request";
+      case 401:
+        return "Unauthorized";
+      case 403:
+        return "Forbidden";
+      case 404:
+        return "Not Found";
+      case 500:
+        return "Internal Server Error";
+      case 502:
+        return "Bad Gateway";
+      case 503:
+        return "Service Unavailable";
+      default:
+        return "Unknown Error";
+    }
+  }
+  lisner() {
+    [
+      "res_form",
+      "image_rep",
+      "before_delete",
+      "paint_forme",
+      "download_forme",
+      "aikotoba_form",
+    ].forEach((id) => {
+      document.getElementById(id)?.addEventListener("submit", (event) => {
+        this.form_submit(event, id);
+      });
+    });
+  }
+}
+document.addEventListener("DOMContentLoaded", () => {
+  new petitNoteFormSubmit();
+});
 
 /**
  * コメント入力中画面からの離脱防止
@@ -259,79 +281,89 @@ const postFormAndGetResponse = async (formData) => {
 /**
  * 年齢制限付きの掲示板に設定されている時はボタンを押下するまで表示しない
  *
- * @param {Event} event
- * @returns {void}
  */
-const view_nsfw = (event) => {
-  event.preventDefault(); // 通常フォームの送信を中断
-  if (isAutomaticBrowser()) {
-    return;
+const view_nsfw = document.getElementById("view_nsfw");
+document.addEventListener("DOMContentLoaded", () => {
+  if (view_nsfw instanceof HTMLFormElement) {
+    view_nsfw?.addEventListener("submit", (event) => {
+      event.preventDefault(); // 通常フォームの送信を中断
+      if (isAutomaticBrowser()) {
+        return;
+      }
+      const formData = new FormData();
+      formData.append("mode", "view_nsfw");
+      formData.append("view_nsfw", "on");
+      postFormAndReload(formData);
+    });
   }
-  const formData = new FormData();
-  formData.append("mode", "view_nsfw");
-  formData.append("view_nsfw", "on");
-  postFormAndReload(formData);
-};
+});
 
 /**
  * 年齢確認ボタンを押下するまで表示しない
- * @param {Event} event
- * @returns {void}
  */
-const age_check = (event) => {
-  event.preventDefault(); // 通常フォームの送信を中断
-  if (isAutomaticBrowser()) {
-    return;
+const age_check = document.getElementById("age_check");
+document.addEventListener("DOMContentLoaded", () => {
+  if (age_check instanceof HTMLFormElement) {
+    age_check?.addEventListener("click", (event) => {
+      event.preventDefault(); // 通常フォームの送信を中断
+      if (isAutomaticBrowser()) {
+        return;
+      }
+      const formData = new FormData();
+      formData.append("mode", "age_check");
+      formData.append("agecheck_passed", "on");
+      postFormAndRedisplay(formData);
+    });
   }
-  const formData = new FormData();
-  formData.append("mode", "age_check");
-  formData.append("agecheck_passed", "on");
-  postFormAndRedisplay(formData);
-};
-
+});
 /**
  * 閲覧注意画像を隠す/隠さない
  */
 const set_nsfw_show_hide = document.getElementById("set_nsfw_show_hide");
-if (set_nsfw_show_hide instanceof HTMLFormElement) {
-  set_nsfw_show_hide.addEventListener("change", () => {
-    const formData = new FormData(set_nsfw_show_hide);
-    postFormAndReload(formData);
-  });
-}
+document.addEventListener("DOMContentLoaded", () => {
+  if (set_nsfw_show_hide instanceof HTMLFormElement) {
+    set_nsfw_show_hide.addEventListener("change", () => {
+      const formData = new FormData(set_nsfw_show_hide);
+      postFormAndReload(formData);
+    });
+  }
+});
+
 /**
  * ダークモード
  */
 const set_darkmode = document.getElementById("set_darkmode");
-if (set_darkmode instanceof HTMLFormElement) {
-  set_darkmode.addEventListener("change", async () => {
-    const formData = new FormData(set_darkmode);
-    const responseText = await postFormAndGetResponse(formData);
-    if (responseText === "darkmode") {
-      // レスポンスが "darkmode" のとき
-      document.documentElement.classList.add("darkmode");
-    } else {
-      // レスポンスが "darkmode" 以外のとき
-      document.documentElement.classList.remove("darkmode");
-    }
-  });
-}
+document.addEventListener("DOMContentLoaded", () => {
+  if (set_darkmode instanceof HTMLFormElement) {
+    set_darkmode.addEventListener("change", async () => {
+      const formData = new FormData(set_darkmode);
+      const responseText = await postFormAndGetResponse(formData);
+      if (responseText === "darkmode") {
+        // レスポンスが "darkmode" のとき
+        document.documentElement.classList.add("darkmode");
+      } else {
+        // レスポンスが "darkmode" 以外のとき
+        document.documentElement.classList.remove("darkmode");
+      }
+    });
+  }
+});
+
 /**
  * ペイントツールを選択可能にする
- * @param {Event} event
- * @returns {void}
  */
-const set_app_select_submit = (event) => {
-  const set_app_select_enabled = document.getElementById(
-    "set_app_select_enabled",
-  );
-  event.preventDefault(); // 通常フォームの送信を中断
-  if (set_app_select_enabled instanceof HTMLFormElement) {
-    const formData = new FormData(set_app_select_enabled);
-    postFormAndReload(formData);
-  }
-};
-
+const set_app_select_enabled = document.getElementById(
+  "set_app_select_enabled",
+);
+document.addEventListener("DOMContentLoaded", () => {
+  set_app_select_enabled?.addEventListener("submit", (e) => {
+    e.preventDefault(); // 通常フォームの送信を中断
+    if (set_app_select_enabled instanceof HTMLFormElement) {
+      const formData = new FormData(set_app_select_enabled);
+      postFormAndReload(formData);
+    }
+  });
+});
 /**
  * shareするSNSのserver一覧を開く
  */

@@ -47,7 +47,7 @@
 
 <?php if($use_res_upload || $adminpost):?>
 <?php if($use_paint):?>
-	<form action="./" method="post" enctype="multipart/form-data" class="res_form" id="paint_forme" onsubmit="return res_form_submit(event,'paint_forme')">
+	<form action="./" method="post" enctype="multipart/form-data" class="res_form" id="paint_forme">
 		<div id="error_message_paintform"></div>
 	<?php if($adminpost):?>
 	<span>
@@ -77,7 +77,7 @@ Size:
 <?php endif;?>
 <?php endif;?>
 
-<form action="./" method="POST" enctype="multipart/form-data" class="resform" id="res_form" onsubmit="return res_form_submit(event)">
+<form action="./" method="POST" enctype="multipart/form-data" class="resform" id="res_form">
 	<div id="error_message"></div>
 	<table class="resform">
 		<tr>

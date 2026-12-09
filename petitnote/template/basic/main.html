@@ -48,7 +48,7 @@
 
 <?php if($use_paint):?>
 <!-- ペイントフォーム -->
-<form action="./" method="post" enctype="multipart/form-data" class="paint_form" id="paint_forme" onsubmit="return res_form_submit(event,'paint_forme')">
+<form action="./" method="post" enctype="multipart/form-data" class="paint_form" id="paint_forme">
 	<div id="error_message_paintform"></div>
 
 	<?php if($adminpost):?>
@@ -80,7 +80,7 @@ Size:
 <?php endif;?>
 <!-- フォーム入力欄 -->
 	<?php if(($use_upload||$allow_comments_only)||$adminpost):?>
-	<form action="./" method="POST" enctype="multipart/form-data" class="postform" id="res_form" onsubmit="return res_form_submit(event)">
+	<form action="./" method="POST" enctype="multipart/form-data" class="postform" id="res_form">
 	<div id="error_message"></div>
 	<table>
 	<tr>

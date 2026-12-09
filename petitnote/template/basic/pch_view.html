@@ -5,6 +5,7 @@
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
 	<link rel="stylesheet" href="<?=h($skindir)?>index.css?<?=h($petit_lot)?>">
+	<?php include __DIR__.'/parts/head_preload_css_js.html';?>
 	<title><?=h($boardname)?></title> 
 
 <!-- NEOを使う -->
@@ -51,5 +52,6 @@ Neo.params ={
 	/ <a href="#" data-action="close" rel="nofollow noopener noreferrer"><?php if($en):?>Close<?php else:?>閉じる<?php endif;?></a>
 </div>
 </div>
+<?php include __DIR__.'/parts/footer_js.html';?>
 </body>
 </html>

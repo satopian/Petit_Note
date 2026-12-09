@@ -25,7 +25,7 @@
 <?php include __DIR__.'/parts/edit_form_res_loop.html'?>
 			<div class="clear"></div>
 
-	<form action="./" method="POST" enctype="multipart/form-data" class="resform" id="res_form" onsubmit="return res_form_submit(event)">
+	<form action="./" method="POST" enctype="multipart/form-data" class="resform" id="res_form">
 	<div id="error_message"></div>
 	<table class="resform">
 	<tr>
@@ -60,7 +60,6 @@
 <?php endif;?>
 <?php if($imgfile && $mark_sensitive_image):?>
 <input type="checkbox" name="hide_thumbnail" id="hide_thumbnail" value="on" <?php if($hide_thumb_checkd):?>checked="checked"<?php endif;?>><label for="hide_thumbnail"><?php if($en):?>Sensitive content<?php else:?>閲覧注意にする<?php endif;?></label>
-<script>const paintcom = true;</script>
 <?php endif;?>
 <input type="submit" value="<?php if($en):?>Edit<?php else:?>編集<?php endif;?>" class="form_button" id="form_submit">
 </form>

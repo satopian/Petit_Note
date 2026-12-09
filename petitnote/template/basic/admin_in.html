@@ -51,7 +51,7 @@
 
 	<?php if(!$adminpost || !$admindel):?>
 
-	<form action="./" method="post" class="admin" id="res_form" onsubmit="return res_form_submit(event)">
+	<form action="./" method="post" class="admin" id="res_form">
 	<input type="hidden" name="token" value="<?=h($token)?>">
 
 	<div id="error_message"></div>
