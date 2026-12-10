@@ -525,6 +525,32 @@ $check_password_input_error_count = false;
 $security_timer = 0;
 // $security_timer = 60;
 
+//CSP nonceを使用してインラインのJavascriptの実行を制限する
+// する: true しない: false
+
+// $use_csp_nonce = true;
+$use_csp_nonce = false;
+
+// 注意:安全性を高めるための設定ですが、する: trueに設定するとテンプレートのJavascriptが動作しなくなる可能性があります。
+// またCDNやGoogle Analyticsなど外部サイトのJavascriptを使用する場合は以下の設定でそのドメインを許可する必要があります。
+
+// 外部サービスのスクリプトを使うとき(Googleアナリティクス、広告、CDNなど)
+
+// $use_csp_nonce = true;に設定時は
+// セキュリティのため、外部サイトのスクリプトの実行をブロックします。
+// GoogleアナリティクスやCDNなど、外部サイトのスクリプトを使うときは、
+// 「https://ドメイン名」の形式で「許可リスト」に記述してください。
+
+// 許可リスト
+// カンマ区切りで複数指定可
+
+$csp_allow_hosts = [
+    'https://www.googletagmanager.com',
+    // 'https://www.google-analytics.com',
+        // 'https://cdn.jsdelivr.net/',
+];
+
+
 /*詳細設定*/
 
 // 古いスレッドを自動的に閉じる日数 単位 日
@@ -591,24 +617,24 @@ $use_misskey_note = true;
 // $use_misskey_note = false;
 
 //Misskeyへの投稿時に一覧で表示するMisskeyサーバ
-	[
+$misskey_servers=
+[
 
-		["misskey.io", "https://misskey.io"],
-		["xissmie.xfolio.jp", "https://xissmie.xfolio.jp"],
-		["misskey.design", "https://misskey.design"],
-		["nijimiss.moe", "https://nijimiss.moe"],
-		["misskey.art", "https://misskey.art"],
-		["oekakiskey.com", "https://oekakiskey.com"],
-		["misskey.gamelore.fun", "https://misskey.gamelore.fun"],
-		["novelskey.tarbin.net", "https://novelskey.tarbin.net"],
-		["tyazzkey.work", "https://tyazzkey.work"],
-		["sushi.ski", "https://sushi.ski"],
-		["misskey.delmulin.com", "https://misskey.delmulin.com"],
-		["side.misskey.productions", "https://side.misskey.productions"],
-		["mk.shrimpia.network", "https://mk.shrimpia.network"],
-		["misskey.id", "https://misskey.id"],
-
-	];
+	["misskey.io","https://misskey.io"],
+	["xissmie.xfolio.jp","https://xissmie.xfolio.jp"],
+	["misskey.design","https://misskey.design"],
+	["nijimiss.moe","https://nijimiss.moe"],
+	["misskey.art","https://misskey.art"],
+	["oekakiskey.com","https://oekakiskey.com"],
+	["misskey.gamelore.fun","https://misskey.gamelore.fun"],
+	["novelskey.tarbin.net","https://novelskey.tarbin.net"],
+	["tyazzkey.work","https://tyazzkey.work"],
+	["sushi.ski","https://sushi.ski"],
+	["misskey.delmulin.com","https://misskey.delmulin.com"],
+	["side.misskey.productions","https://side.misskey.productions"],
+	["mk.shrimpia.network","https://mk.shrimpia.network"],
+	
+];
 
 // いいね機能を有効にする
 // する: true しない: false
@@ -625,25 +651,7 @@ $session_name = "session_petit";
 
 /* 通常は変更しません*/
 
-// スキップして表示しないレスの配列も取得する
-// する: true しない: false
 
-// しない: false に設定すると表示しないレスの配列を取得しないため、表示を高速化できます。
-// しない: false に設定する時はv1.73.0以後のテンプレートへの更新が必要になります。
-// 該当ファイル: template/basic/parts/threads_loop.html
-// この設定項目が最初から存在している場合はすでに対応テンプレートになっているため、設定を変更する必要はありません。
-
-$fetch_articles_to_skip = false;
-// $fetch_articles_to_skip = true;
-
-//セキュリティを犠牲にして古いバージョン1用のテンプレートを使用する
-// する: true しない: false
-
-// この設定項目は互換性のためだけに存在しています。
-// この設定項目が最初から存在している場合はすでに対応テンプレートになっているため、設定を変更する必要はありません。
-
-// $enable_v1_legacy_template_unsafe_get_login = true;
-$enable_v1_legacy_template_unsafe_get_login = false;
 
 // ペイント画面の$pwdの暗号化
 
