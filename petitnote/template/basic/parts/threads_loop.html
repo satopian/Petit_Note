@@ -210,7 +210,7 @@
 	<div class="res_button_wrap">
 		<?php if ($resmode && $resform && $resname && !$res_max_over): ?>
 			<button class="copy_button" id="copy_button"><?php if ($en): ?>Copy the poster name<?php else: ?>投稿者名をコピー<?php endif; ?></button>
-			<script>
+			<script nonce="<?= h($csp_nonce ?? "") ?>">
 				const add_to_com = () => {
 					const textField = document.getElementById("res_com");
 					const postername = <?= json_encode(htmlspecialchars_decode($resname) . ($en ? '-san' : 'さん'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;

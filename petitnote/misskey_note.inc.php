@@ -106,8 +106,10 @@ class misskey_note
 		$_SESSION['current_resid'] = $first_posted_time;
 
 		set_form_display_time();
+		
+		$csp_nonce = csp_nonce();
+		
 		$admin_pass = null;
-
 		$templete = 'before_misskey_note.html';
 		include __DIR__ . '/' . $skindir . $templete;
 		exit();

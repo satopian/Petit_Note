@@ -39,6 +39,8 @@ class sns_share
 		$set_nsfw_hide_flag = $age_check_required_to_view ? false : $set_nsfw_hide_flag;
 		$hide_thumbnail = $age_check_required_to_view ? false : $hide_thumbnail;
 
+		$csp_nonce = csp_nonce();
+
 		$admin_pass = null;
 		//HTML出力
 		$templete = 'set_share_server.html';

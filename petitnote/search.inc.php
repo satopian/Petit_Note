@@ -160,6 +160,9 @@ class processsearch
 		$admindel = admindel_valid();
 		$nsfwc = (bool)filter_input_data('COOKIE', 'nsfwc', FILTER_VALIDATE_BOOLEAN);
 		$set_nsfw_show_hide = (bool)filter_input_data('COOKIE', 'p_n_set_nsfw_show_hide', FILTER_VALIDATE_BOOLEAN);
+
+		$csp_nonce = csp_nonce();
+
 		$admin_pass = null;
 		//HTML出力
 		$templete = 'search.html';

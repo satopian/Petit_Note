@@ -3,8 +3,8 @@
 //https://paintbbs.sakura.ne.jp/
 //1スレッド1ログファイル形式のスレッド式画像掲示板
 
-$petit_ver='v3.39.2';
-$petit_lot='lot.20261208';
+$petit_ver='v5.00.2';
+$petit_lot='lot.20261210';
 
 $lang = ($http_langs = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')
   ? explode( ',', $http_langs )[0] : '';
@@ -160,6 +160,7 @@ $all_hide_painttime  =  $all_hide_painttime  ?? false;
 $hide_userid  =  $hide_userid  ?? false;
 $enable_v1_legacy_template_unsafe_get_login = $enable_v1_legacy_template_unsafe_get_login ?? false;
 $use_clap = $use_clap ?? true;
+$use_csp_nonce = $use_csp_nonce ?? false;
 $mode = (string)filter_input_data('POST','mode');
 $mode = $mode ?: (string)filter_input_data('GET','mode');
 $resno=(int)filter_input_data('GET','resno',FILTER_VALIDATE_INT);
@@ -1198,6 +1199,8 @@ function paintcom(): void {
 	//フォームの表示時刻をセット
 	set_form_display_time();
 
+	$csp_nonce = csp_nonce();
+
 	$admin_pass= null;
 	// HTML出力
 	$templete='paint_com.html';
@@ -1218,10 +1221,7 @@ function to_continue(): void {
 		error($en? 'Rejected.' : '拒絶されました。');
 	}
 
-	if(!$enable_v1_legacy_template_unsafe_get_login){
-		check_same_origin();
-	}
-
+	check_same_origin();
 	aikotoba_required_to_view(true);
 
 	$appc=(string)filter_input_data('COOKIE','appc');
@@ -1229,11 +1229,6 @@ function to_continue(): void {
 
 	$id = t(filter_input_data('POST','id'));//intの範囲外
 	$no = t(filter_input_data('POST','no',FILTER_VALIDATE_INT));
-	//互換設定時はgetでもログインできるようにする
-	if($enable_v1_legacy_template_unsafe_get_login){
-		$id = $id ?: t(filter_input_data('GET','id'));//intの範囲外
-		$no = $no ?: t(filter_input_data('GET','no',FILTER_VALIDATE_INT));
-	}
 
 	$adminpost = adminpost_valid();
 	session_sta();
@@ -1337,6 +1332,8 @@ function to_continue(): void {
 
 	set_form_display_time();
 	$token = get_csrf_token();
+
+	$nonce = csp_nonce();
 
 	$admin_pass= null;
 
@@ -1782,22 +1779,13 @@ function img_replace(): void {
  */
 function pchview(): void {
 
-	//不正なクエリパラメータの時は 403 Forbiddenを返す
-	$allowed_keys = array_fill_keys(['mode','pchview','imagefile','id','no'], true);
-	validateQueryParameters($allowed_keys);
 
 	global $boardname,$skindir,$en,$petit_lot;
 
 	aikotoba_required_to_view();
 
-	$id = basename((string)filter_input_data('GET', 'id'));//最初に投稿した時刻をidに
-	$id = $id ?: basename((string)filter_input_data('POST', 'id'));//最初に投稿した時刻をidに
-
-	$imagefile = basename((string)filter_input_data('GET', 'imagefile'));
-	$id = $id ?: pathinfo($imagefile, PATHINFO_FILENAME);//旧テンプレート互換
-
-	$no = (string)filter_input_data('GET', 'no',FILTER_VALIDATE_INT);
-	$no = $no ?: (string)filter_input_data('POST', 'no',FILTER_VALIDATE_INT);
+	$id = basename((string)filter_input_data('POST', 'id'));//最初に投稿した時刻をidに
+	$no = (string)filter_input_data('POST', 'no',FILTER_VALIDATE_INT);
 
 	if(!is_file(LOG_DIR."{$no}.log")){
 		error($en? 'The article does not exist.':'記事がありません。');
@@ -1816,7 +1804,7 @@ function pchview(): void {
 		}
 		if(strpos($line,"\t".$id."\t")!==false){
 			[$_no,$sub,$name,$verified,$com,$url,$imgfile,$w,$h,$thumbnail,$painttime,$log_img_hash,$tool,$pchext,$time,$first_posted_time,$host,$userid,$hash,$oya]=explode("\t",trim($line));
-			if(($id===$first_posted_time || $id===$time) && $no===$_no && $pchext){
+			if(($id===$first_posted_time) && $no===$_no && $pchext){
 				$resid=$first_posted_time;
 				$flag=true;
 				break;
@@ -1939,6 +1927,8 @@ function confirmation_before_deletion (): void {
 
 	set_form_display_time();
 
+	$csp_nonce = csp_nonce();
+
 	$admin_pass= null;
 	if($edit_mode==='delmode'){
 		$templete='before_del.html';
@@ -2056,6 +2046,8 @@ function edit_form(string $id='',string $no=''): void {
 
 	//フォームの表示時刻をセット
 	set_form_display_time();
+
+	$csp_nonce = csp_nonce();
 
 	$admin_pass= null;
 	// HTML出力
@@ -2545,6 +2537,8 @@ function catalog(): void {
 
 	$is_badhost=is_badhost();//管理者ログインリンクを表示するかどうかの判定
 
+	$csp_nonce = csp_nonce();
+
 	$admin_pass= null;
 	// HTML出力
 	$templete='catalog.html';
@@ -2700,6 +2694,8 @@ function view(): void {
 		chmod($index_cache_json,0600);
 	}
 	
+	$csp_nonce = csp_nonce();
+
 	$admin_pass= null;
 	// HTML出力
 	$templete='main.html';
@@ -2952,6 +2948,8 @@ function res (): void {
 		file_put_contents($index_cache_json,json_encode([]),LOCK_EX);
 		chmod($index_cache_json,0600);
 	}
+
+	$csp_nonce = csp_nonce();
 
 	$admin_pass= null;
 	$templete= $res_catalog ? 'res_catalog.html' : 'res.html';

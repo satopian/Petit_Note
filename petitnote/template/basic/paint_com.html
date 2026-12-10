@@ -8,7 +8,7 @@
 	<link rel="stylesheet" href="<?= h($skindir) ?>index.css?<?= h($petit_lot) ?>">
 	<?php include __DIR__ . '/parts/head_preload_css_js.html'; ?>
 	<title><?= h($boardname) ?></title>
-	<script>
+	<script nonce="<?= h($csp_nonce ?? "") ?>">
 		const setAllNsfw = <?= h(($set_all_images_to_nsfw ?? false) ? "true" : "false") ?>;
 		const select_pic = () => {
 			const paintComPreview = document.getElementById("paintcom_attach_preview");
@@ -78,6 +78,7 @@
 				select_picfile.addEventListener('change', select_pic);
 			}
 		});
+		const paintcom = true;
 	</script>
 </head>
 
@@ -187,9 +188,6 @@
 	</div>
 	<div id="bottom"></div>
 	<div id="page_top"><a class="icon-angles-up-solid"></a></div>
-	<script>
-		const paintcom = true;
-	</script>
 	<?php include __DIR__ . '/parts/footer_js.html'; ?>
 </body>
 

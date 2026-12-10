@@ -125,7 +125,7 @@
 </div>
 <?php endif;?>
 </div>
-<script>
+<script nonce="<?= h($csp_nonce ?? "") ?>">
 // 新規投稿時にのみ、同じスレッドに投稿するボタンを表示
 document.getElementById('select_post').addEventListener('change', (e) => {
 

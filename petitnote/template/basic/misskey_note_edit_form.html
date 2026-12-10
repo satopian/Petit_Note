@@ -56,7 +56,7 @@
 </div>		
 </form>
 <!-- 内容を隠すをチェックした時に注釈のテキストエリアを表示 -->
-<script>
+<script nonce="<?= h($csp_nonce ?? "") ?>">
 document.addEventListener("DOMContentLoaded", ()=> {
 	const cw = document.getElementById('cw');
 	cw.style.display = "none";
