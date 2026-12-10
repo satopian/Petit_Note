@@ -76,10 +76,15 @@ return true;
 return;
 }
 document.addEventListener('DOMContentLoaded',()=>{
-	document.addEventListener('dblclick', (e)=>{ e.preventDefault()}, { passive: false });
-	document.querySelector('.pickr').addEventListener('contextmenu', (e)=>{ e.preventDefault()}, { passive: false });	
+document.addEventListener('dblclick', (e)=>{ e.preventDefault()}, { passive: false });
+document.querySelector('.pickr').addEventListener('contextmenu', (e)=>{ e.preventDefault()}, { passive: false });	
 });
-//NEOの画像受信後の処理と画面移動
+</script>
+<link rel="stylesheet" href="./app/neo/neo.css?<?=h($parameter_day)?><?=h($petit_lot)?>">
+<script src="./app/neo/neo.js?<?=h($parameter_day)?><?=h($petit_lot)?>"></script>
+<script>
+"use strict";
+	//NEOの画像受信後の処理と画面移動
 	Neo.handleExit = ()=>{
 	<?php if($rep):?>
 		// 画像差し換えに必要なフォームデータをセット
@@ -124,8 +129,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 	<?php endif;?>
 	}
 </script>
-<link rel="stylesheet" href="./app/neo/neo.css?<?=h($parameter_day)?><?=h($petit_lot)?>">
-<script src="./app/neo/neo.js?<?=h($parameter_day)?><?=h($petit_lot)?>"></script>
 </head>
 <body>
 <header>

@@ -2,7 +2,7 @@
 //Petit Note (c)さとぴあ @satopian 2021-2026 MIT License
 //https://paintbbs.sakura.ne.jp/
 
-$functions_ver=20261129;
+$functions_ver=20261210;
 
 //IPアドレス関連処理のインスタンスを作成
 $checkip = new CheckIp();
