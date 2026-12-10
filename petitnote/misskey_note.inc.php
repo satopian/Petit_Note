@@ -3,7 +3,7 @@
 //https://paintbbs.sakura.ne.jp/
 //APIを使ってお絵かき掲示板からMisskeyにノート
 
-$misskey_note_ver = 20261127;
+$misskey_note_ver = 20261210;
 
 $misskey_servers = $misskey_servers ??
 	[

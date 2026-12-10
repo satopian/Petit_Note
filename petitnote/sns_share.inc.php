@@ -2,7 +2,7 @@
 // Mastodon、misskey等の分散型SNSへ記事を共有するクラス
 //Petit Note (c)さとぴあ @satopian 2021-2026 MIT License
 //https://paintbbs.sakura.ne.jp/
-$sns_share_inc_ver = 20261129;
+$sns_share_inc_ver = 20261210;
 class sns_share
 {
 
