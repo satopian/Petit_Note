@@ -149,18 +149,18 @@ document.querySelector('.pickr').addEventListener('contextmenu', (e)=>{ e.preven
 	</select>
 </span>
 <script>
-	"use strict";
-		const neo_toolSide = document.getElementById('neo-tool-side');
-		if(neo_toolSide){
-			neo_toolSide.addEventListener('change', (e) => {
-				if(!e.target)return
-				if(e.target instanceof HTMLInputElement){
-					if(e.target.dataset?.value){
-						Neo.setToolSide(e.target.dataset.value === 'true');
-					}
+"use strict";
+	const neo_toolSide = document.getElementById('neo-tool-side');
+	if(neo_toolSide){
+		neo_toolSide.addEventListener('change', (e) => {
+			if(!e.target)return
+			if(e.target instanceof HTMLInputElement){
+				if(e.target.dataset?.value){
+					Neo.setToolSide(e.target.dataset.value === 'true');
 				}
-			});
-		}
+			}
+		});
+	}
 	document.addEventListener("DOMContentLoaded", (e) => {
 			Neo.setStabilizeLevel(1);//0-5の範囲で手ぶれ補正の初期値を設定する
 	});
