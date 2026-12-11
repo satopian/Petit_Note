@@ -3,8 +3,8 @@
 //https://paintbbs.sakura.ne.jp/
 //1スレッド1ログファイル形式のスレッド式画像掲示板
 
-$petit_ver='v5.00.3';
-$petit_lot='lot.20261210';
+$petit_ver='v5.00.5';
+$petit_lot='lot.20261211';
 
 $lang = ($http_langs = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')
   ? explode( ',', $http_langs )[0] : '';
@@ -20,7 +20,7 @@ if(!is_file(__DIR__.'/functions.php')){
 	die(__DIR__.'/functions.php'.($en ? ' does not exist.':'がありません。'));
 }
 require_once(__DIR__.'/functions.php');
-if(!isset($functions_ver)||$functions_ver<20261210){
+if(!isset($functions_ver)||$functions_ver<20261211){
 	die($en?'Please update functions.php to the latest version.':'functions.phpを最新版に更新してください。');
 }
 
@@ -1333,7 +1333,7 @@ function to_continue(): void {
 	set_form_display_time();
 	$token = get_csrf_token();
 
-	$nonce = csp_nonce();
+	$csp_nonce = csp_nonce();
 
 	$admin_pass= null;
 
