@@ -41,7 +41,7 @@ $use_csp_nonce = true;
 <script src="<?= h($skindir) ?>js/example.js"></script>
 ```
 
-外部サイトのファイルは、`config.php` の許可リストに「https://ドメイン名」を追加します。
+外部サイトのファイルは、`config.php` の許可リストに「`https://ドメイン名`」を追加します。
 
 ```php
 // 許可リスト
