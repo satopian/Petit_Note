@@ -550,6 +550,11 @@ $csp_allow_hosts = [
         // 'https://cdn.jsdelivr.net/',
 ];
 
+//テンプレートを改造する方は
+
+//CSP nonceを有効にした時のテンプレートの記述方法
+//https://github.com/satopian/Petit_Note/tree/master/README_CSP_nonce.md
+//をご一読ください。
 
 /*詳細設定*/
 
@@ -574,7 +579,7 @@ $deny_all_posts = false;
 
 date_default_timezone_set("asia/tokyo");
 
-// iframe内での表示を 拒否する:true 許可する:false
+// フレーム内での表示を 拒否する:true 許可する:false
 // セキュリティリスクを回避するため "拒否する:true" を強く推奨。
 
 $x_frame_options_deny=true;
@@ -650,9 +655,6 @@ $session_name = "session_petit";
 //https://www.php.net/manual/ja/function.session-name.php
 
 /* 通常は変更しません*/
-
-
-
 // ペイント画面の$pwdの暗号化
 
 define("CRYPT_PASS","v25Xc9nZ82a5JPT");//暗号鍵初期値

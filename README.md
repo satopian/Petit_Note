@@ -60,6 +60,39 @@ BBSNoteとPOTI-boardのログファイルをPetit Note形式に変換できま�
 ただし新しく設置したPetit Noteで変換したログを使う事しかできません。   
 変換して新しくできたログファイルで上書きすると既存の投稿は消えてしまいますのでご注意ください。
 
+## コンテンツセキュリティポリシーのnonceに対応
+バージョン5で、コンテンツセキュリティポリシー(以下CSP)のnonceに対応しました。  
+### CSP nonceとは
+
+MDNでは、`nonce` 属性について次のように説明されています。
+
+> `nonce` グローバル属性は、 これは暗号化ノンス ("number used once") を定義するコンテンツ属性で、コンテンツセキュリティポリシーが指定された要素に対して読み取りを許可するかどうかを決定するために使用することができます。
+
+出典: [HTML nonce グローバル属性 - HTML | MDN](https://developer.mozilla.org/ja/docs/Web/HTML/Reference/Global_attributes/nonce)  
+
+サーバがアクセスのたびに使い捨ての値を作り、インラインスクリプトは、その値が一致するものだけを実行します。  
+XSS（クロスサイトスクリプティング）で不正なスクリプトを埋め込まれても、攻撃者にはnonceの値がわからないため不正なスクリプトの実行をブロックできます。  
+
+CSP nonceは初期設定では無効です。`config.php` で `$use_csp_nonce = true;` に設定する事で有効になります。  
+CSP nonceを有効にするとXSSによってスクリプトを注入されてもそのスクリプトの実行を止める事ができますが、テンプレートの記述方法もnonce対応にする必要があります。  
+安全と面倒はトレードオフです。  
+そのため、記述方法をまとめたページを作成しました。  
+なお、最新バージョンのデフォルトのテンプレートをそのまま使用する場合は、テンプレートを書き換える必要はありません。  
+すべて対応済みです。  
+以下のマニュアルは、テンプレートに手を加えて使用する時の記述方法です。  
+CDNやGoogle Analyticsのタグを追加する場合は、以下の記述方法に従うとともに、読み込み元を `config.php` の許可リストに「https://ドメイン名」の形式で登録する必要があります。
+
+```php
+// 許可リスト
+// カンマ区切りで複数指定可
+$csp_allow_hosts = [
+	'https://www.googletagmanager.com', // Google Analytics
+	'https://cdn.jsdelivr.net', // CDNの例
+];
+```
+
+- [CSP nonceを有効にした時のテンプレートの記述方法](./README_CSP_nonce.md)
+
 ## 履歴
 最新情報は[リリースノート](https://github.com/satopian/Petit_Note/releases/latest)に記載しています。  
   
