@@ -488,8 +488,8 @@ $keep_aikotoba_login_status=false;
 // 検索のリンクを上段のメニューに表示する
 // 表示する:true 表示しない:false
 
-// $display_search_nav = true;
-$display_search_nav = false;
+$display_search_nav = true;
+// $display_search_nav = false;
 
 // 検索可能最大数
 // この値を大きくすれば検索可能件数が増えますが、サーバの負荷が大きくなります。
