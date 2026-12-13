@@ -3,8 +3,8 @@
 //https://paintbbs.sakura.ne.jp/
 //1スレッド1ログファイル形式のスレッド式画像掲示板
 
-$petit_ver='v5.00.5';
-$petit_lot='lot.20261211';
+$petit_ver='v5.01.0';
+$petit_lot='lot.20261213';
 
 $lang = ($http_langs = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')
   ? explode( ',', $http_langs )[0] : '';
@@ -2898,7 +2898,7 @@ function res (): void {
 		error($en? 'The article does not exist.':'記事がありません。');
 	}
 
-	$resname = !empty($rresname) ? implode(($en?'-san':'さん').' ',$rresname) : false; // レス投稿者一覧
+	$resname = !empty($rresname) ? implode(($en?'-san':'さん').' ',$rresname) : ''; // レス投稿者一覧
 	//レス画面に前後のスレッドの画像一覧と次のスレッド前のスレッドのリンクを出す
 	[$next,$prev,$other_works] = res_view_other_works($resno);
 	$view_other_works = $other_works;
