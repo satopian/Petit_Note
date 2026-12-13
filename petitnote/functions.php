@@ -2,7 +2,7 @@
 //Petit Note (c)さとぴあ @satopian 2021-2026 MIT License
 //https://paintbbs.sakura.ne.jp/
 
-$functions_ver=20261211;
+$functions_ver=20261213;
 
 //IPアドレス関連処理のインスタンスを作成
 $checkip = new CheckIp();
@@ -193,6 +193,7 @@ function admin_in(): void {
 	//フォームの表示時刻をセット
 	set_form_display_time();
 	$token = get_csrf_token();
+	$csp_nonce = csp_nonce();
 	$admin_pass= null;
 	// HTML出力
 	$templete='admin_in.html';
@@ -398,7 +399,7 @@ function branch_destination_of_location(): void {
 		redirect('./?mode=catalog&page='.h($page));
 	}
 	if($search){
-		redirect('./?mode=search&page='.h($page).'&imgsearch='.h($imgsearch).'&q='.h($q).'&radio='.h($radio));
+		redirect('./?mode=search&page='.h($page).'&imgsearch='.h($imgsearch ? "on" : "off").'&q='.h($q).'&radio='.h($radio));
 	}
 	//ここまでに別処理がなければ通常ページ
 	if($page<0){//負の値の時はトップページにリダイレクト
@@ -647,7 +648,6 @@ function switch_tool(?string $tool): string {
  * @param string|null $resno 現在のレス番号。
  */
 function create_chk_lins(array $chk_log_arr,?string $resno): array {
-	global $en;
 
 	$chk_resnos=[];
 	foreach($chk_log_arr as $chk_log){
