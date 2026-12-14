@@ -119,6 +119,8 @@ final class CommonFunctionTest extends TestCase
     /**
      * @dataProvider ngWordsProvider
      * @covers       is_ngword
+     * @uses zero_check
+
      */
     public function testIsNgword(array $ngWords, array|string $strs, bool $expected): void
     {
