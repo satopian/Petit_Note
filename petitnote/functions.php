@@ -1216,7 +1216,9 @@ function csp_nonce(): string {
 		}
 	}
 	$allow = !empty($allow_sources_array) ? ' ' . implode(' ', $allow_sources_array) : '';
+
 	header("Content-Security-Policy: script-src 'self' 'nonce-{$csp_nonce}'{$allow}", false);
+
 	return $csp_nonce;
 }
 
@@ -1468,6 +1470,8 @@ function Reject_if_NGword_exists_in_the_post(): void {
 	if($com_len > $max_com) error($en? 'Comment is too long.':'本文が長すぎます。');
 	if($pwd_len > 100) error($en? 'Password is too long.':'パスワードが長すぎます。');
 
+	//UTF-8として扱えない値の時は 403 を返し拒絶する
+	validateTextEncoding([$com,$name,$sub,$url,$pwd]);
 	//チェックする項目から改行・スペース・タブを消す
 	$chk_name = $name_len ? preg_replace("/\s/u", "", $name ) : '';
 	$chk_sub = $sub_len ? preg_replace("/\s/u", "", $sub ) : '';
@@ -1511,7 +1515,7 @@ function Reject_if_NGword_exists_in_the_post(): void {
  * @return bool
  */
 function is_ngword ($ngwords, $strs): bool {
-	if (empty($ngwords)||empty($strs)) {
+	if (empty($ngwords)||empty($strs) && !zero_check($strs)) {
 		return false;
 	}
 	$strs = (array)$strs;//配列に変換
@@ -1522,7 +1526,7 @@ function is_ngword ($ngwords, $strs): bool {
 	foreach ($strs as $str) {
 		$str =str_replace("/", "&#47;", $str);
 		foreach($ngwords as $ngword){//拒絶する文字列
-			if ($ngword && preg_match("/{$ngword}/ui", $str)){
+			if ($ngword !=="" && preg_match("/{$ngword}/ui", $str)){
 				return true;
 			}
 		}
@@ -2267,6 +2271,24 @@ function validateQueryParameters($allowed_keys=[]): void {
 	{
 			header("HTTP/1.1 403 Forbidden");
 			exit();
+	}
+}
+
+/**
+ * UTF-8である事を保証。
+ * `/u` 付きの preg_* は、UTF-8として扱えない値の時に
+ * null や false を返し正規表現によるチェックができなくなるため
+ * UTF-8として扱えない値の時は 403 を返し拒絶する。
+ * @param array $texts 検証する値の配列
+ * @return void
+ */
+function validateTextEncoding(array $texts): void {
+
+	foreach ($texts as $text) {
+		if (!mb_check_encoding($text, 'UTF-8')) {
+			header("HTTP/1.1 403 Forbidden");
+			exit();
+		}
 	}
 }
 
