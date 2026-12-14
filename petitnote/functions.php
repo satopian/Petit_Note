@@ -2,7 +2,7 @@
 //Petit Note (c)さとぴあ @satopian 2021-2026 MIT License
 //https://paintbbs.sakura.ne.jp/
 
-$functions_ver=20261213;
+$functions_ver=20261214;
 
 //IPアドレス関連処理のインスタンスを作成
 $checkip = new CheckIp();
@@ -573,7 +573,7 @@ function create_res(array $line,array $options=[]): array {
 		'encoded_sub' => (!$isset_catalog && $is_oya) ? rawurlencode($sub) : '',
 		'encoded_u' => (!$isset_catalog && $is_oya) ? rawurlencode($root_url.'?resno='.$no) : '',//tweet
 		'encoded_item_u' => !$isset_catalog ? rawurlencode($root_url.'?resno='.$no.'&resid='.$first_posted_time) : '',//tweet
-		'encoded_t' => !$isset_catalog ? rawurlencode('['.$no.']'.$sub.($name ? ' by '.$name : '').' - '.$boardname) : '',
+		'encoded_t' => !$isset_catalog ? rawurlencode('['.$no.']'.$sub.($name !== '' ? ' by '.$name : '').' - '.$boardname) : '',
 		'oya' => $oya,
 		'webpimg' => $webpimg ? 'webp/'.$time.'t.webp' :false,
 		'hide_thumbnail' => $hide_thumbnail, //サムネイルにぼかしをかける時
