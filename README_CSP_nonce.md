@@ -102,5 +102,43 @@ $csp_allow_hosts = [
 <link rel="stylesheet" href="template/basic/icomoon/style.css">
 ```
 
+### `<base>` タグによる基準URLの書き換え
+`base-uri` は、nonceとは別のCSPの項目ですが、Petit Noteでは、CSP nonceを有効にした時に、あわせて `base-uri 'none'` を指定しているため、`href` 付きの `<base>` タグは使えなくなります。  
+`<base>` は、ページ内のすべての相対URL（`lib/jquery.min.js` など）の基準を変えるタグで、悪意のあるHTMLが挿入されたときに、スクリプトなどの読み込み先を他のサイトに変えられる危険があるためです。
+  
+ブロックされる例:
+
+```html
+<base href="https://example.com/">
+<base href="/sub/">
+```
+
+`href` を指定しない `<base target="_blank">` は使えます。リンクをすべて新しいタブで開く用途なら、そのまま使えます。
+
+```html
+<base target="_blank">
+```
+
+`href` を指定して使っていた場合は、`<base>` を削除して、各URLを、絶対URLか、ページから見た相対URLに書き換えてください。
+
+### `<object>`・`<embed>`・`<applet>` によるプラグインの読み込み
+`object-src` は、nonceとは別のCSPの項目ですが、Petit Noteでは、CSP nonceを有効にした時に、あわせて `object-src 'none'` を指定しているため、`<object>`、`<embed>`、`<applet>` による、プラグインなどの読み込みはできなくなります。   
+FlashやJavaアプレットのような、ブラウザのプラグインが動く仕組みを、悪用されないようにするためです。
+  
+ブロックされる例:  
+
+```html
+<object data="example.swf" type="application/x-shockwave-flash"></object>
+<embed src="example.swf" type="application/x-shockwave-flash">
+<applet code="Example.class" width="300" height="200"></applet>
+```
+
+ブラウザ内蔵のPDFビューアなどを `<object>` や `<embed>` で埋め込んでいる場合も、対象になることがあります。   
+その場合は、通常のリンクにするか、`<iframe>` に書き換えてください。  
+
+```html
+<a href="example.pdf">PDFを開く</a>
+```
+
 ### お絵かき画面
 ペイントツールの画面にはCSP nonceを適用していないため、これらの書き換えは不要です。

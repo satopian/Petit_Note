@@ -531,10 +531,6 @@ $security_timer = 0;
 // $use_csp_nonce = true;
 $use_csp_nonce = false;
 
-// true にすると、あわせて次の制限もかかります。
-// ・<base href="...">タグによる基準URLの書き換え
-// ・<object>・<embed>・<applet>によるプラグインの読み込み
-
 // 注意:安全性を高めるための設定ですが、する: trueに設定するとテンプレートのJavascriptが動作しなくなる可能性があります。
 // またCDNやGoogle Analyticsなど外部サイトのJavascriptを使用する場合は以下の設定でそのドメインを許可する必要があります。
 
@@ -549,9 +545,9 @@ $use_csp_nonce = false;
 // カンマ区切りで複数指定可
 
 $csp_allow_hosts = [
-    'https://www.googletagmanager.com',
-    // 'https://www.google-analytics.com',
-        // 'https://cdn.jsdelivr.net/',
+	'https://www.googletagmanager.com',
+	// 'https://www.google-analytics.com',
+	// 'https://cdn.jsdelivr.net/',
 ];
 
 //テンプレートを改造する方は
