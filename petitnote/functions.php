@@ -2,7 +2,7 @@
 //Petit Note (c)さとぴあ @satopian 2021-2026 MIT License
 //https://paintbbs.sakura.ne.jp/
 
-$functions_ver=20261214;
+$functions_ver=20261215;
 
 //IPアドレス関連処理のインスタンスを作成
 $checkip = new CheckIp();
@@ -1216,8 +1216,7 @@ function csp_nonce(): string {
 		}
 	}
 	$allow = !empty($allow_sources_array) ? ' ' . implode(' ', $allow_sources_array) : '';
-
-	header("Content-Security-Policy: script-src 'self' 'nonce-{$csp_nonce}'{$allow}", false);
+	header("Content-Security-Policy: script-src 'self' 'nonce-{$csp_nonce}'{$allow}; base-uri 'none'; object-src 'none'", false);
 
 	return $csp_nonce;
 }
