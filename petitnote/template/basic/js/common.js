@@ -370,7 +370,7 @@ document.addEventListener("DOMContentLoaded", () => {
 class petitNoteSNSShare {
   constructor() {
     /**
-     * @type {any} this.snsWindow
+     * @type {Window|null} this.snsWindow
      */
     this.snsWindow = null; // グローバル変数としてウィンドウオブジェクトを保存する
     this.url = "";
@@ -418,7 +418,7 @@ class petitNoteSNSShare {
       this.snsWindow.addEventListener("blur", () => {
         try {
           const resolvedUrl = new URL(this.url, location.href).href;
-          if (this.snsWindow.location.href === resolvedUrl) {
+          if (this.snsWindow?.location.href === resolvedUrl) {
             this.snsWindow.close(); // URLが変更されていない場合はウィンドウを閉じる
           }
         } catch {}

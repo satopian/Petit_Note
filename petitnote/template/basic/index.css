@@ -23,13 +23,13 @@ https://developer.mozilla.org/ja/docs/Web/CSS/Using_CSS_custom_properties
   /* 記事タイトルの文字色 */
   --article-title-color: var(--title-a-color);
   /* 記事タイトルの背景色 */
-  --accent-background-color: hsl(1 100% 96.3% / 1);
+  --accent-background-color: hsl(1 95.6% 96.3% / 1);
   /* 記事タイトル背景色のアクセント */
-  --strong-accent-background-color: hsl(1 100% 93.8% / 1);
+  --strong-accent-background-color: hsl(1 98% 95% / 1);
   /* チェック済みのフォームのラベルの色 */
   --checked-color: var(--title-a-color);
   /* チェック済みのフォームのラベルの背景色 */
-  --checked-background-color: hsl(1 100% 95.5% / 1);
+  --checked-background-color: hsl(1 95.6% 95.5% / 1);
   /* ボーダー */
   --border-color: hsl(1 89% 87% / 1);
   /* 点線 */
@@ -88,7 +88,7 @@ https://developer.mozilla.org/ja/docs/Web/CSS/Using_CSS_custom_properties
   /* チェック済みのフォームのラベルの色 */
   --checked-color: var(--title-a-color);
   /* チェック済みのフォームの背景色 */
-    --checked-background-color: var(--accent-background-color);
+  --checked-background-color: var(--accent-background-color);
   /* ボーダー */
   --border-color: hsl(215 19% 40% / 1);
   /* 点線 */
