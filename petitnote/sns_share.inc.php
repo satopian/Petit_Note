@@ -2,7 +2,8 @@
 // Mastodon、misskey等の分散型SNSへ記事を共有するクラス
 //Petit Note (c)さとぴあ @satopian 2021-2026 MIT License
 //https://paintbbs.sakura.ne.jp/
-$sns_share_inc_ver = 20261210;
+
+$sns_share_inc_ver = 20261222;
 class sns_share
 {
 
@@ -10,6 +11,10 @@ class sns_share
 	public static function set_share_server(): void
 	{
 		global $en, $skindir, $servers, $petit_lot, $boardname, $set_nsfw_hide_flag, $age_check_required_to_view;
+
+		//不正なクエリパラメータの時は 403 Forbiddenを返す
+		$allowed_keys = array_fill_keys(['mode', 'encoded_t', 'encoded_u', 'hide_thumbnail'], true);
+		validateQueryParameters($allowed_keys);
 
 		//ShareするServerの一覧
 		//｢"ラジオボタンに表示するServer名","snsのserverのurl"｣
@@ -32,6 +37,7 @@ class sns_share
 
 		$encoded_t = filter_input_data('GET', "encoded_t");
 		$encoded_u = filter_input_data('GET', "encoded_u");
+		$encoded_u = self::build_share_url($encoded_u);
 		$sns_server_radio_cookie = (string)filter_input_data('COOKIE', "sns_server_radio_cookie");
 		$sns_server_direct_input_cookie = (string)filter_input_data('COOKIE', "sns_server_direct_input_cookie");
 		$hide_thumbnail = filter_input_data('GET', "hide_thumbnail", FILTER_VALIDATE_BOOLEAN);
@@ -46,6 +52,24 @@ class sns_share
 		$templete = 'set_share_server.html';
 		include __DIR__ . '/' . $skindir . $templete;
 		exit();
+	}
+
+	/**
+	 * @param string $encoded_u
+	 * @return string
+	 */
+	private static function build_share_url(string $encoded_u): string
+	{
+		global $root_url;
+
+		$parse_url = parse_url($encoded_u, PHP_URL_QUERY) ?? '';
+		parse_str($parse_url, $q);
+		if (!isset($q['resno']) || !ctype_digit($q['resno']) || $q['resid'] && !ctype_digit($q['resid'])) {
+			header("HTTP/1.1 403 Forbidden");
+			exit();
+		}
+
+		return $root_url . '?resno=' . $q['resno'] . '&resid=' . $q['resid'];
 	}
 
 	public static function post_share_server(): void
@@ -64,6 +88,7 @@ class sns_share
 		$encoded_t = (string)filter_input_data('POST', "encoded_t");
 		$encoded_t = rawurlencode($encoded_t);
 		$encoded_u = (string)filter_input_data('POST', "encoded_u");
+		$encoded_u = self::build_share_url($encoded_u);
 		$encoded_u = rawurlencode($encoded_u);
 		setcookie("sns_server_radio_cookie", $sns_server_radio_for_cookie, time() + (86400 * 30), "", "", false, true);
 		setcookie("sns_server_direct_input_cookie", $sns_server_direct_input, time() + (86400 * 30), "", "", false, true);
