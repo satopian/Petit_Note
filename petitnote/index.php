@@ -3,8 +3,8 @@
 //https://paintbbs.sakura.ne.jp/
 //1スレッド1ログファイル形式のスレッド式画像掲示板
 
-$petit_ver='v5.03.0';
-$petit_lot='lot.20261220';
+$petit_ver='v5.06.1';
+$petit_lot='lot.20261222';
 
 $lang = ($http_langs = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')
   ? explode( ',', $http_langs )[0] : '';
@@ -20,7 +20,7 @@ if(!is_file(__DIR__.'/functions.php')){
 	die(__DIR__.'/functions.php'.($en ? ' does not exist.':'がありません。'));
 }
 require_once(__DIR__.'/functions.php');
-if(!isset($functions_ver)||$functions_ver<20261215){
+if(!isset($functions_ver)||$functions_ver<20261222){
 	die($en?'Please update functions.php to the latest version.':'functions.phpを最新版に更新してください。');
 }
 
@@ -44,7 +44,7 @@ if(!isset($search_inc_ver)||$search_inc_ver<20261210){
 
 check_file(__DIR__.'/sns_share.inc.php');
 require_once(__DIR__.'/sns_share.inc.php');
-if(!isset($sns_share_inc_ver)||$sns_share_inc_ver<20261210){
+if(!isset($sns_share_inc_ver)||$sns_share_inc_ver<20261222){
 	die($en?'Please update sns_share.inc.php to the latest version.':'sns_share.inc.phpを最新版に更新してください。');
 }
 
@@ -160,6 +160,8 @@ $hide_userid  =  $hide_userid  ?? false;
 $enable_v1_legacy_template_unsafe_get_login = $enable_v1_legacy_template_unsafe_get_login ?? false;
 $use_clap = $use_clap ?? true;
 $use_csp_nonce = $use_csp_nonce ?? false;
+$root_url = rtrim($root_url, '/');
+$root_url = $root_url.'/';
 $mode = (string)filter_input_data('POST','mode');
 $mode = $mode ?: (string)filter_input_data('GET','mode');
 $resno=(int)filter_input_data('GET','resno',FILTER_VALIDATE_INT);
@@ -1137,6 +1139,9 @@ function paintcom(): void {
 	global $boardname,$home,$skindir,$sage_all,$en,$mark_sensitive_image;
 	global $usercode,$petit_lot,$use_hide_painttime,$all_hide_painttime,$nsfw_checked,$set_all_images_to_nsfw;
 
+	$allowed_keys = array_fill_keys(['mode'], true);
+	validateQueryParameters($allowed_keys);
+
 	aikotoba_required_to_view(true);
 	$token=get_csrf_token();
 	$userip = get_uip();
@@ -1778,7 +1783,6 @@ function img_replace(): void {
  */
 function pchview(): void {
 
-
 	global $boardname,$skindir,$en,$petit_lot;
 
 	check_same_origin();
@@ -2378,7 +2382,6 @@ function del(): void {
 
 		[$no_,$sub_,$name_,$verified_,$com_,$url_,$_imgfile_,$w_,$h_,$thumbnail_,$painttime_,$log_img_hash_,$tool_,$pchext_,$time_,$first_posted_time_,$host_,$userid_,$hash_,$oya_]=explode("\t",trim($_val));
 		$alllog_oya_deleted = ($no === $no_ && $oya_==='oya') && is_oya_row_blank([$name_,$com_,$url_,$_imgfile_,$userid_]);
-
 
 		if(($alllog_oya_deleted && ($no===$no_))||($id===$time_ && $no===$no_)){
 			if(!$alllog_oya_deleted && !$admindel && !pwd_verify($pwd,$hash_)){
