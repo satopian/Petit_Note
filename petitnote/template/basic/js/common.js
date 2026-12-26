@@ -1127,18 +1127,3 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // (c)satopian MIT Licence ここまで
-// @ts-ignore
-jQuery(function () {
-  // @ts-ignore
-  if (typeof lightbox !== "undefined") {
-    // @ts-ignore
-    lightbox.option({
-      alwaysShowNavOnTouchDevices: true,
-      disableScrolling: true,
-      fadeDuration: 0,
-      resizeDuration: 500,
-      imageFadeDuration: 500,
-      wrapAround: true,
-    });
-  }
-});
