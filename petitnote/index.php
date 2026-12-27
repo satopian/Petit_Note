@@ -3,8 +3,8 @@
 //https://paintbbs.sakura.ne.jp/
 //1スレッド1ログファイル形式のスレッド式画像掲示板
 
-$petit_ver='v5.09.2';
-$petit_lot='lot.20261226';
+$petit_ver='v5.10.1';
+$petit_lot='lot.20261227';
 
 $lang = ($http_langs = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')
   ? explode( ',', $http_langs )[0] : '';
@@ -66,12 +66,9 @@ if(!isset($clap_inc_ver)||$clap_inc_ver<20261116){
 }
 check_file(__DIR__.'/config.php',0600);
 require_once(__DIR__.'/config.php');
-// jQueryバージョン
-const JQUERY='jquery-4.0.0.min.js';
-check_file(__DIR__.'/lib/'.JQUERY);
 // luminous
-check_file(__DIR__.'/lib/lightbox/js/lightbox.min.js');
-check_file(__DIR__.'/lib/lightbox/css/lightbox.min.css');
+check_file(__DIR__.'/lib/lightbox/lightbox3.min.js');
+check_file(__DIR__.'/lib/lightbox/lightbox3.css');
 
 /**
  * テンプレート
