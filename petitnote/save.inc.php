@@ -1,8 +1,8 @@
 <?php
-//Petit Note (c)さとぴあ @satopian 2021-2026 MIT License
+//Petit Note (c)さとぴあ @satopian 2021-2027 MIT License
 //https://paintbbs.sakura.ne.jp/
 
-$save_inc_ver=20260501;
+$save_inc_ver=20270101;
 class image_save{
 
 	private int $security_timer;
@@ -63,7 +63,9 @@ class image_save{
 
 		$this->check_security();
 		$this->move_uploaded_image();
-		$this->move_uploaded_psd();
+		$this->move_uploaded_project_file('psd', 'image/vnd.adobe.photoshop', 'psd');
+		$this->move_uploaded_project_file('tgkr', 'application/octet-stream', 'tgkr');
+
 		$this->put_user_dat();
 
 		die("ok");
@@ -89,7 +91,7 @@ class image_save{
 
 		$this->check_security();
 		$this->move_uploaded_image();
-		$this->move_uploaded_pch();
+		$this->move_uploaded_project_file('pch', 'application/octet-stream', 'pch');
 		$this->put_user_dat();
 
 		die("ok");
@@ -105,7 +107,9 @@ class image_save{
 
 		$this->check_security();
 		$this->move_uploaded_image();
-		$this->move_uploaded_chi();
+		$this->move_uploaded_project_file('chibifile', 'application/octet-stream', 'chi');
+		$this->move_uploaded_project_file('psd', 'image/vnd.adobe.photoshop', 'psd');
+		$this->move_uploaded_project_file('swatches', ['application/x-adobe-aco', 'application/octet-stream'], 'aco');
 		$this->put_user_dat();
 
 		die("CHIBIOK\n");
@@ -223,61 +227,22 @@ class image_save{
 		chmod(TEMP_DIR.$this->imgfile.'.png',PERMISSION_FOR_DEST);
 	}
 
-	private function move_uploaded_chi(): void {
-		if(isset($_FILES['chibifile']) && ($_FILES['chibifile']['error'] == UPLOAD_ERR_OK)){
-			if(mime_content_type($_FILES['chibifile']['tmp_name'])==="application/octet-stream"){
-				if(!SIZE_CHECK || ($_FILES['chibifile']['size'] < (PSD_MAX_KB * 1024))){
-					//chiファイルのアップロードができなかった場合はエラーメッセージはださず、画像のみ投稿する。 
-					move_uploaded_file($_FILES['chibifile']['tmp_name'], TEMP_DIR.$this->imgfile.'.chi');
-					if(is_file(TEMP_DIR.$this->imgfile.'.chi')){
-						chmod(TEMP_DIR.$this->imgfile.'.chi',PERMISSION_FOR_DEST);
-					}
-				}
-			}
-		}
-		if(isset($_FILES['swatches']) && ($_FILES['swatches']['error'] == UPLOAD_ERR_OK)){
-			$mimetype = mime_content_type($_FILES['swatches']['tmp_name']);
-			if($mimetype==="application/x-adobe-aco" || $mimetype==="application/octet-stream"){
-				//chiファイルのアップロードができなかった場合はエラーメッセージはださず、画像のみ投稿する。 
-				move_uploaded_file($_FILES['swatches']['tmp_name'], TEMP_DIR.$this->imgfile.'.aco');
-				if(is_file(TEMP_DIR.$this->imgfile.'.aco')){
-					chmod(TEMP_DIR.$this->imgfile.'.aco',PERMISSION_FOR_DEST);
-				}
-			}
-		}
-	}
-	private function move_uploaded_psd(): void {
-		if(isset($_FILES['psd']) && ($_FILES['psd']['error'] == UPLOAD_ERR_OK)){
-			if(mime_content_type($_FILES['psd']['tmp_name'])==="image/vnd.adobe.photoshop"){
-				if(!SIZE_CHECK || ($_FILES['psd']['size'] < (PSD_MAX_KB * 1024))){
-					//PSDファイルのアップロードができなかった場合はエラーメッセージはださず、画像のみ投稿する。 
-					move_uploaded_file($_FILES['psd']['tmp_name'], TEMP_DIR.$this->imgfile.'.psd');
-					if(is_file(TEMP_DIR.$this->imgfile.'.psd')){
-						chmod(TEMP_DIR.$this->imgfile.'.psd',PERMISSION_FOR_DEST);
-					}
-				}
-			}
-		}
-		if(isset($_FILES['tgkr']) && ($_FILES['tgkr']['error'] == UPLOAD_ERR_OK)){
-			if(mime_content_type($_FILES['tgkr']['tmp_name'])==="application/octet-stream"){
-				if(!SIZE_CHECK || ($_FILES['tgkr']['size'] < (PSD_MAX_KB * 1024))){
-					//PSDファイルのアップロードができなかった場合はエラーメッセージはださず、画像のみ投稿する。 
-					move_uploaded_file($_FILES['tgkr']['tmp_name'], TEMP_DIR.$this->imgfile.'.tgkr');
-					if(is_file(TEMP_DIR.$this->imgfile.'.tgkr')){
-						chmod(TEMP_DIR.$this->imgfile.'.tgkr',PERMISSION_FOR_DEST);
-					}
-				}
-			}
-		}
-	}
-	private function move_uploaded_pch(): void {
-		if(isset($_FILES['pch']) && ($_FILES['pch']['error'] == UPLOAD_ERR_OK)){
-			if(mime_content_type($_FILES['pch']['tmp_name'])==="application/octet-stream"){
-				if(!SIZE_CHECK || ($_FILES['pch']['size'] < (PSD_MAX_KB * 1024))){
-					//PSDファイルのアップロードができなかった場合はエラーメッセージはださず、画像のみ投稿する。 
-					move_uploaded_file($_FILES['pch']['tmp_name'], TEMP_DIR.$this->imgfile.'.pch');
-					if(is_file(TEMP_DIR.$this->imgfile.'.pch')){
-						chmod(TEMP_DIR.$this->imgfile.'.pch',PERMISSION_FOR_DEST);
+
+/**
+ * アップロードされた作業ファイルを一時ディレクトリに保存する
+ * 失敗してもエラーは出さず、画像のみ投稿する
+ * @param string $key $_FILESのキー
+ * @param string|string[] $mimes 許可するMIMEタイプ
+ * @param string $ext 保存時の拡張子
+ */
+	private function move_uploaded_project_file(string $key, $mimes, string $ext): void {
+		if(isset($_FILES[$key]) && ($_FILES[$key]['error'] == UPLOAD_ERR_OK)){
+			if(in_array(mime_content_type($_FILES[$key]['tmp_name']), (array)$mimes, true)){
+				if(!SIZE_CHECK || ($_FILES[$key]['size'] < (PSD_MAX_KB * 1024))){
+					//作業ファイルのアップロードができなかった場合はエラーメッセージはださず、画像のみ投稿する。 
+					move_uploaded_file($_FILES[$key]['tmp_name'], TEMP_DIR.$this->imgfile.'.'.$ext);
+					if(is_file(TEMP_DIR.$this->imgfile.'.'.$ext)){
+						chmod(TEMP_DIR.$this->imgfile.'.'.$ext,PERMISSION_FOR_DEST);
 					}
 				}
 			}

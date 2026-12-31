@@ -1,10 +1,10 @@
 <?php
-//Petit Note (c)さとぴあ @satopian 2021-2026 MIT License
+//Petit Note (c)さとぴあ @satopian 2021-2027 MIT License
 //https://paintbbs.sakura.ne.jp/
 //1スレッド1ログファイル形式のスレッド式画像掲示板
 
-$petit_ver='v5.11.0';
-$petit_lot='lot.20261230';
+$petit_ver='v5.12.0';
+$petit_lot='lot.20270101';
 
 $lang = ($http_langs = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')
   ? explode( ',', $http_langs )[0] : '';
@@ -947,8 +947,9 @@ function continue_paint(): array{
 	$_pch_ext = basename($_pch_ext);
 	$time = basename($time);
 
-	if ($ctype == 'pch' && $_pch_ext) { //動画から続き
-		$pchfile = IMG_DIR . $time . $_pch_ext;
+	if ($ctype == 'pch' && $_pch_ext === '.pch') { //動画から続き
+		$pchfile = IMG_DIR . $time . '.pch';
+		$img_chi = $pchfile;
 	}
 
 	$imgfile = IMG_DIR . $imgfile;
