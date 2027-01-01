@@ -3,8 +3,8 @@
 //https://paintbbs.sakura.ne.jp/
 //1スレッド1ログファイル形式のスレッド式画像掲示板
 
-$petit_ver='v5.12.0';
-$petit_lot='lot.20270101';
+$petit_ver='v5.16.2';
+$petit_lot='lot.20270102';
 
 $lang = ($http_langs = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')
   ? explode( ',', $http_langs )[0] : '';
@@ -875,7 +875,7 @@ function pch_file_upload_paint(): array{
 			$app = 'chi';
 			$img_chi = $pchup;
 		} elseif (($pchext === "psd") && ($mime_type === "image/vnd.adobe.photoshop")) {
-			$app = 'klecks';
+			$img_chi = $pchup;
 			$img_klecks = $pchup;
 		} elseif (get_image_type($pchup)) {
 			thumbnail_gd::thumb(TEMP_DIR, $pchup, $time, $pmax_w, $pmax_h, ['toolarge' => true]);
@@ -963,6 +963,7 @@ function continue_paint(): array{
 		}
 		if ($_pch_ext === '.psd') {
 			$img_klecks = IMG_DIR . $time . '.psd';
+			$img_chi = IMG_DIR . $time . '.psd';
 		}
 	}
 

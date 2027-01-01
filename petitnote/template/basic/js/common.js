@@ -193,6 +193,86 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /**
+ * 添付ファイルの拡張子に合わせて、お絵かきツールを絞る
+ */
+class petitNoteFilterPaintToolsByAttachmentExtension {
+  // 拡張子ごとに選択できるツール。ここにない拡張子は絞り込まない
+  /** @type {Record<string, string[]>} */
+  static toolsByExtension = {
+    pch: ["neo"],
+    chi: ["chi"],
+    psd: ["klecks", "chi"],
+  };
+
+  constructor() {
+    const form = document.getElementById("paint_forme"); //スペルミスだが変更できない
+    const fileInput = form?.querySelector('input[name="pchup"]');
+    const select = form?.querySelector('select[name="app"]');
+    // 管理者投稿でない場合や、ツール選択がない場合は何もしない
+    if (
+      !(fileInput instanceof HTMLInputElement) ||
+      !(select instanceof HTMLSelectElement)
+    ) {
+      return;
+    }
+
+    /** @type {HTMLInputElement} */
+    this.fileInput = fileInput;
+    /** @type {HTMLSelectElement} */
+    this.select = select;
+    /** @type {HTMLOptionElement[]} */
+    this.allOptions = Array.from(select.options);
+    /** @type {string} ユーザーが選んでいたツール */
+    this.preferred = select.value;
+
+    select.addEventListener("change", () => {
+      this.preferred = select.value;
+    });
+    fileInput.addEventListener("change", () => this.update());
+    document
+      .getElementById("remove_pch_attachment_btn")
+      // 既存の削除処理が終わってから更新する
+      ?.addEventListener("click", () => setTimeout(() => this.update(), 0));
+    // ページを離れる前に全項目へ戻す。戻る操作で絞った状態が残らない
+    window.addEventListener("pagehide", () => this.showAll());
+    // common.jsがpageshowでファイル選択を空にした後で更新する
+    window.addEventListener("pageshow", () =>
+      setTimeout(() => this.update(), 0),
+    );
+  }
+
+  showAll() {
+    const value = this.select.value;
+    this.select.replaceChildren(...this.allOptions);
+    this.select.value = value;
+  }
+
+  update() {
+    const fileName = this.fileInput.files?.[0]?.name ?? "";
+    const ext = fileName.split(".").pop()?.toLowerCase() ?? "";
+    const tools =
+      petitNoteFilterPaintToolsByAttachmentExtension.toolsByExtension[ext] ??
+      [];
+    const filtered = this.allOptions.filter((o) => tools.includes(o.value));
+    // 対応するツールがすべて無効な設定の場合は絞り込まない
+    const options = filtered.length ? filtered : this.allOptions;
+
+    // 項目を絞ってもセレクトの幅が縮まないようにする (非表示の時は0なので除く)
+    if (this.select.offsetWidth) {
+      this.select.style.minWidth = `${this.select.offsetWidth}px`;
+    }
+
+    this.select.replaceChildren(...options);
+    this.select.value = options.some((o) => o.value === this.preferred)
+      ? this.preferred
+      : (options[0]?.value ?? "");
+  }
+}
+document.addEventListener("DOMContentLoaded", () => {
+  new petitNoteFilterPaintToolsByAttachmentExtension();
+});
+
+/**
  * コメント入力中画面からの離脱防止
  * @param {Event} e
  * @returns {void}
