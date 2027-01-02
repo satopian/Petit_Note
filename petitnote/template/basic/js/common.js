@@ -193,7 +193,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /**
- * 添付ファイルの拡張子に合わせて、お絵かきツールを絞る
+ * 添付ファイルの拡張子をもとに、使用可能なペイントツールを絞り込む
  */
 class petitNoteFilterPaintToolsByAttachmentExtension {
   // 拡張子ごとに選択できるツール。ここにない拡張子は絞り込まない
