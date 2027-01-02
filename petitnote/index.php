@@ -3,7 +3,7 @@
 //https://paintbbs.sakura.ne.jp/
 //1スレッド1ログファイル形式のスレッド式画像掲示板
 
-$petit_ver='v5.16.2';
+$petit_ver='v5.18.2';
 $petit_lot='lot.20270102';
 
 $lang = ($http_langs = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')
@@ -63,6 +63,11 @@ check_file(__DIR__.'/clap.inc.php');
 require_once(__DIR__.'/clap.inc.php');
 if(!isset($clap_inc_ver)||$clap_inc_ver<20261116){
 	die($en?'Please update clap.inc.php to the latest version.':'clap.inc.phpを最新版に更新してください。');
+}
+check_file(__DIR__.'/psd_restorer.inc.php');
+require_once(__DIR__.'/psd_restorer.inc.php');
+if(!isset($psd_restorer_inc_ver)||$psd_restorer_inc_ver<20270102){
+	die($en?'Please update psd_restorer.inc.php to the latest version.':'psd_restorer.inc.phpを最新版に更新してください。');
 }
 check_file(__DIR__.'/config.php',0600);
 require_once(__DIR__.'/config.php');
@@ -154,7 +159,6 @@ $darkmode_by_default = $darkmode_by_default ?? false;
 $sitename = $sitename ?? '';
 $all_hide_painttime  =  $all_hide_painttime  ?? false;
 $hide_userid  =  $hide_userid  ?? false;
-$enable_v1_legacy_template_unsafe_get_login = $enable_v1_legacy_template_unsafe_get_login ?? false;
 $use_clap = $use_clap ?? true;
 $use_csp_nonce = $use_csp_nonce ?? false;
 $root_url = rtrim($root_url, '/');
@@ -1217,7 +1221,7 @@ function paintcom(): void {
 function to_continue(): void {
 
 	global $boardname,$use_diary,$set_nsfw,$skindir,$en,$password_require_to_continue;
-	global $use_paintbbs_neo,$use_chickenpaint,$use_klecs,$use_tegaki,$use_axnos,$petit_lot,$elapsed_days,$max_res,$enable_v1_legacy_template_unsafe_get_login;
+	global $use_paintbbs_neo,$use_chickenpaint,$use_klecs,$use_tegaki,$use_axnos,$petit_lot,$elapsed_days,$max_res;
 
 	$is_badhost=is_badhost();//テンプレートの互換性のため変数名が必要
 	if($is_badhost){
@@ -1308,8 +1312,8 @@ function to_continue(): void {
 		$app_to_use = 'chi';
 		$current_app = "litaChix";
 	}elseif($pchext==='.psd'){
-		$app_to_use = 'klecks';
-		$current_app = "Klecks";
+		$app_to_use = $tool ?? "";
+		$current_app = switch_tool($tool ?? "");
 	}else{
 		$select_app = true;
 		$download_app_dat=false;
@@ -1398,6 +1402,14 @@ function download_app_dat(): void {
 	header('Content-Type: '.$mime_type);
 	header('Content-Length: '.filesize($filepath));
 	header('Content-Disposition: attachment; filename="'.h(basename($filepath)).'"');
+
+	if($pchext==='.psd'){
+		//ZIP圧縮のPSDは、標準の圧縮に戻して送る
+		$data = psd_compression_restorer::restore(file_get_contents($filepath));
+		header('Content-Length: '.strlen($data));
+		echo $data;
+		return;
+	}
 
 	readfile($filepath);
 }

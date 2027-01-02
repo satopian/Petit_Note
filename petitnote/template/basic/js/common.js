@@ -1205,5 +1205,3 @@ document.addEventListener("DOMContentLoaded", () => {
   const pnImagePreview = new petitNoteImagePreview();
   pnImagePreview.updateFormStyle();
 });
-
-// (c)satopian MIT Licence ここまで
